@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Scaler 3 — Web Harmonic Workbench</title>
+  <title>Harmoniq — Web Harmonic Workbench</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -114,6 +114,7 @@
         <nav class="flex items-center bg-studio-900 p-0.5 rounded-lg border border-purple-900/40" aria-label="Workflows">
           <button id="tab-create" type="button" onclick="setActiveTab('create')" class="nav-tab px-3 py-1 rounded-md text-xs font-medium transition bg-purple-500 text-zinc-950">Create</button>
           <button id="tab-explore" type="button" onclick="setActiveTab('explore')" class="nav-tab px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200">Explore</button>
+          <button id="tab-visualize" type="button" onclick="setActiveTab('visualize')" class="nav-tab px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200">Visualize</button>
           <button id="tab-arrange" type="button" onclick="setActiveTab('arrange')" class="nav-tab px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200">Arrange</button>
         </nav>
       </div>
@@ -153,7 +154,7 @@
         </div>
       </div>
 
-      <!-- Global Key / Scale + Volume + MIDI & Export -->
+      <!-- Global Key / Scale + Top-Right FX & Drum Machine + MIDI & Export -->
       <div class="flex flex-wrap items-center gap-2">
         <div class="flex items-center gap-1.5 bg-studio-900 px-2.5 py-1 rounded-lg border border-purple-900/40">
           <select id="select-root" onchange="updateKeyScale()" class="bg-transparent text-xs font-mono font-semibold text-purple-200 focus:outline-none"></select>
@@ -166,6 +167,107 @@
         <div class="hidden xl:flex items-center gap-1.5 bg-studio-900 px-2.5 py-1 rounded-lg border border-purple-900/40">
           <span class="text-[11px] font-mono text-purple-300/70">VOL</span>
           <input id="input-volume" type="range" min="0" max="100" value="75" oninput="updateMasterVolume(this.value)" class="w-16" />
+        </div>
+
+        <!-- Top-Right Reverb Dropdown Popover -->
+        <div class="relative" data-popover-root="reverb">
+          <button id="btn-reverb-menu" type="button" onclick="toggleFxPopover('reverb')" aria-haspopup="true" aria-expanded="false" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-studio-900 hover:bg-studio-850 text-purple-200 border border-purple-500/40 flex items-center gap-1.5 transition">
+            <span id="reverb-status-dot" class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+            <span>Reverb</span>
+            <span id="reverb-preset-badge" class="font-mono text-[10px] text-purple-300/80">Hall</span>
+            <span class="text-[10px] text-purple-300">▾</span>
+          </button>
+
+          <div id="popover-reverb" class="hidden absolute right-0 mt-2 w-72 rounded-xl bg-studio-900 border border-purple-500/40 shadow-2xl p-3.5 space-y-3 z-50">
+            <div class="flex items-center justify-between border-b border-purple-900/50 pb-2">
+              <div>
+                <div class="text-xs font-semibold text-zinc-100">Convolution Reverb</div>
+                <div class="text-[10px] font-mono text-zinc-400">Stereo IR &amp; Damping</div>
+              </div>
+              <button id="btn-reverb-power" type="button" onclick="toggleReverbEnabled()" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-purple-500 text-zinc-950 border-purple-400">
+                ON
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Space Preset</label>
+              <select id="reverb-preset" onchange="updateReverbConfig()" class="w-full bg-studio-950 border border-purple-900/50 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+                <option value="room" class="bg-studio-950">Room</option>
+                <option value="hall" class="bg-studio-950" selected>Hall</option>
+                <option value="plate" class="bg-studio-950">Plate</option>
+                <option value="cathedral" class="bg-studio-950">Cathedral / Shimmer</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>DECAY / SIZE</span>
+                <span id="reverb-decay-val" class="text-purple-200">2.4s</span>
+              </div>
+              <input id="reverb-decay" type="range" min="0.4" max="6.0" step="0.1" value="2.4" oninput="updateReverbConfig()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>DAMPING / TONE</span>
+                <span id="reverb-damp-val" class="text-purple-200">4200Hz</span>
+              </div>
+              <input id="reverb-damp" type="range" min="400" max="9000" step="100" value="4200" oninput="updateReverbConfig()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>MIX / WET</span>
+                <span id="reverb-mix-val" class="text-purple-200">28%</span>
+              </div>
+              <input id="reverb-mix" type="range" min="0" max="100" step="1" value="28" oninput="updateReverbConfig()" class="w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Right Compressor Popover -->
+        <div class="relative" data-popover-root="comp">
+          <button id="btn-comp-menu" type="button" onclick="toggleFxPopover('comp')" aria-haspopup="true" aria-expanded="false" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-studio-900 hover:bg-studio-850 text-purple-200 border border-purple-500/40 flex items-center gap-1.5 transition">
+            <span id="comp-status-dot" class="w-1.5 h-1.5 rounded-full bg-purple-400"></span>
+            <span>Comp</span>
+            <span class="text-[10px] text-purple-300">▾</span>
+          </button>
+
+          <div id="popover-comp" class="hidden absolute right-0 mt-2 w-64 rounded-xl bg-studio-900 border border-purple-500/40 shadow-2xl p-3.5 space-y-3 z-50">
+            <div class="flex items-center justify-between border-b border-purple-900/50 pb-2">
+              <div>
+                <div class="text-xs font-semibold text-zinc-100">Bus Compressor</div>
+                <div class="text-[10px] font-mono text-zinc-400">Glue &amp; Dynamics</div>
+              </div>
+              <button id="btn-comp-power" type="button" onclick="toggleCompEnabled()" class="px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-purple-500 text-zinc-950 border-purple-400">
+                ON
+              </button>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>THRESHOLD</span>
+                <span id="comp-thresh-val" class="text-purple-200">-18dB</span>
+              </div>
+              <input id="comp-thresh" type="range" min="-45" max="0" step="1" value="-18" oninput="updateCompConfig()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>RATIO</span>
+                <span id="comp-ratio-val" class="text-purple-200">4.0:1</span>
+              </div>
+              <input id="comp-ratio" type="range" min="1.5" max="12" step="0.5" value="4" oninput="updateCompConfig()" class="w-full" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                <span>MIX</span>
+                <span id="comp-mix-val" class="text-purple-200">80%</span>
+              </div>
+              <input id="comp-mix" type="range" min="0" max="100" step="1" value="80" oninput="updateCompConfig()" class="w-full" />
+            </div>
+          </div>
         </div>
 
         <button id="btn-midi" type="button" onclick="initWebMIDI(true)" class="px-2.5 py-1.5 rounded-lg text-xs bg-studio-900 hover:bg-studio-850 text-zinc-300 border border-purple-900/40 flex items-center gap-1.5 transition">
@@ -196,9 +298,12 @@
   <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-5 py-3.5 space-y-3.5">
 
     <!-- PROGRESSION SEQUENCER STRIP -->
-    <section class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5">
+    <section id="sec-progression" class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleCollapsible('sec-progression')" aria-label="Toggle Progression" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+            <span id="arrow-sec-progression">▾</span>
+          </button>
           <h2 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Progression</h2>
           <span id="progression-summary" class="text-[11px] font-mono text-purple-200 bg-studio-950 border border-purple-900/40 px-2 py-0.5 rounded"></span>
           <span id="scale-info-pill" class="hidden sm:inline text-xs text-zinc-400"></span>
@@ -221,7 +326,87 @@
         </div>
       </div>
 
-      <div id="progression-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+      <div id="body-sec-progression" class="collapsible-body">
+        <div id="progression-strip" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- COLLAPSIBLE 1-BAR DRUM MACHINE & SEQUENCER UNDER PROGRESSION -->
+    <section id="sec-drums" class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="toggleDrumDrawer()" aria-label="Expand or Collapse Drum Machine" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+            <span id="arrow-sec-drums">▸</span>
+          </button>
+          <button type="button" onclick="toggleDrumDrawer()" class="text-xs font-medium uppercase tracking-wider text-purple-300/80 hover:text-purple-100 transition">
+            Drum Machine &amp; 16-Step Sequencer
+          </button>
+          <span id="drums-status-dot" class="w-1.5 h-1.5 rounded-full bg-zinc-500"></span>
+          <span id="drums-groove-badge" class="font-mono text-[10px] text-purple-200 bg-studio-950 border border-purple-900/40 px-2 py-0.5 rounded">Def808 · 4-Floor</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="saveDefaultDrumKit()" title="Save current kit & pattern as Default" class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 transition">
+            Save Def
+          </button>
+          <button type="button" onclick="auditionDrumKit()" class="px-2.5 py-1 rounded-md text-[11px] font-mono bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 transition">
+            Test Kit
+          </button>
+          <button id="btn-drums-power" type="button" onclick="toggleDrumsEnabled()" class="px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold border transition bg-studio-950 text-zinc-400 border-purple-900/50">
+            OFF
+          </button>
+        </div>
+      </div>
+
+      <div id="body-sec-drums" class="collapsible-body hidden mt-3 pt-3 border-t border-purple-900/40 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Drumkit</label>
+            <select id="drum-kit-select" onchange="updateDrumKit(this.value)" class="w-full bg-studio-950 border border-purple-900/50 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+              <option value="default_808" class="bg-studio-950" selected>Default 808</option>
+              <option value="analog_909" class="bg-studio-950">Analog 909</option>
+              <option value="acoustic_room" class="bg-studio-950">Acoustic Room</option>
+              <option value="lofi_crisp" class="bg-studio-950">Lo-Fi Tape</option>
+              <option value="cyber_fm" class="bg-studio-950">Cyber FM</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Rhythm Preset</label>
+            <select id="drum-groove-select" onchange="updateDrumGroove(this.value)" class="w-full bg-studio-950 border border-purple-900/50 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+              <option value="four_on_floor" class="bg-studio-950" selected>Four-on-the-Floor</option>
+              <option value="boom_bap" class="bg-studio-950">Boom Bap</option>
+              <option value="halftime_trap" class="bg-studio-950">Half-Time Trap</option>
+              <option value="neosoul_pocket" class="bg-studio-950">Neo-Soul Pocket</option>
+              <option value="synthwave_pulse" class="bg-studio-950">Synthwave Pulse</option>
+              <option value="uk_garage" class="bg-studio-950">UK Garage Shuffle</option>
+              <option value="dnb_break" class="bg-studio-950">DnB Breakbeat</option>
+              <option value="bossa_groove" class="bg-studio-950">Bossa Syncopation</option>
+              <option value="afro_clave" class="bg-studio-950">Afro-Cuban Clave</option>
+              <option value="dub_steppers" class="bg-studio-950">Dub Steppers</option>
+              <option value="hiphop_dilla" class="bg-studio-950">Swing Pocket</option>
+              <option value="electro_funk" class="bg-studio-950">Electro Funk</option>
+            </select>
+          </div>
+
+          <div>
+            <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+              <span>LEVEL</span>
+              <span id="drum-vol-val" class="text-purple-200">75%</span>
+            </div>
+            <input id="drum-volume" type="range" min="0" max="100" step="1" value="75" oninput="updateDrumVolume(this.value)" class="w-full mt-2" />
+          </div>
+
+          <div class="flex items-end">
+            <button type="button" onclick="clearCurrentDrumBar()" class="w-full px-2.5 py-1.5 rounded-lg bg-studio-950 hover:bg-studio-850 text-zinc-400 hover:text-zinc-200 border border-purple-900/40 text-[11px] font-mono transition">
+              Clear Pattern
+            </button>
+          </div>
+        </div>
+
+        <!-- 16-Step Sequencer Grid (1 Bar) -->
+        <div id="drum-pattern-grid" class="bg-studio-950 rounded-lg border border-purple-900/40 p-2.5 space-y-1.5"></div>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -231,9 +416,14 @@
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3.5">
 
         <!-- Left: Chord Sets Library -->
-        <section class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 flex flex-col">
+        <section id="sec-chord-sets" class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 flex flex-col">
           <div class="flex items-center justify-between mb-2.5">
-            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Chord Sets</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleCollapsible('sec-chord-sets')" aria-label="Toggle Chord Sets" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+                <span id="arrow-sec-chord-sets">▾</span>
+              </button>
+              <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Chord Sets</h3>
+            </div>
             <div class="flex items-center gap-1.5">
               <button type="button" onclick="loadRandomChordSet()" class="px-2.5 py-1 rounded-md bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 text-xs font-medium transition">
                 Random
@@ -242,148 +432,213 @@
             </div>
           </div>
 
-          <div id="genre-filters" class="flex flex-wrap gap-1 mb-2.5"></div>
-          <div id="chord-sets-list" class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          <div id="body-sec-chord-sets" class="collapsible-body space-y-2.5">
+            <div id="genre-filters" class="flex flex-wrap gap-1"></div>
+            <div id="chord-sets-list" class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1"></div>
+          </div>
         </section>
 
         <!-- Middle: Voicing & Color Inspector -->
-        <section class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3.5">
+        <section id="sec-inspector" class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between border-b border-purple-900/40 pb-2.5">
-            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Voicing &amp; Color</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleCollapsible('sec-inspector')" aria-label="Toggle Voicing & Color" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+                <span id="arrow-sec-inspector">▾</span>
+              </button>
+              <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Voicing &amp; Color</h3>
+            </div>
             <span id="inspector-chord-badge" class="px-2.5 py-0.5 rounded-md bg-studio-950 border border-purple-500/40 font-mono text-xs font-semibold text-purple-200">Cmaj9</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Root</label>
-              <select id="insp-root" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none focus:border-purple-400"></select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Quality</label>
-              <select id="insp-quality" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
-                <option value="maj">Major</option>
-                <option value="min">Minor</option>
-                <option value="dim">Diminished</option>
-                <option value="aug">Augmented</option>
-                <option value="sus2">Sus2</option>
-                <option value="sus4">Sus4</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <span class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Extensions</span>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button id="ext-7" type="button" onclick="toggleExtension('7')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">7th</button>
-              <button id="ext-9" type="button" onclick="toggleExtension('9')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">9th</button>
-              <button id="ext-11" type="button" onclick="toggleExtension('11')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">11th</button>
-              <button id="ext-13" type="button" onclick="toggleExtension('13')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">13th</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Voicing</label>
-              <select id="insp-voicing" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
-                <option value="close">Close</option>
-                <option value="open">Open</option>
-                <option value="drop2">Drop-2</option>
-                <option value="spread">Spread</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Inversion</label>
-              <select id="insp-inversion" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
-                <option value="0">Root</option>
-                <option value="1">1st Inv</option>
-                <option value="2">2nd Inv</option>
-                <option value="3">3rd Inv</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-1">
-              <span class="text-[10px] font-mono uppercase text-zinc-400">Substitutions</span>
-              <button type="button" onclick="applyRandomLogicalSubstitution()" class="px-2 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 text-[11px] font-medium transition">
-                Random Sub
+          <div id="body-sec-inspector" class="collapsible-body space-y-3">
+            <!-- Collapsible Root & Quality Field -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-root-qual')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Root &amp; Quality</span>
+                <span id="arrow-field-root-qual" class="text-purple-300">▾</span>
               </button>
+              <div id="body-field-root-qual" class="collapsible-body grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Root</label>
+                  <select id="insp-root" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none focus:border-purple-400"></select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Quality</label>
+                  <select id="insp-quality" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+                    <option value="maj">Major</option>
+                    <option value="min">Minor</option>
+                    <option value="dim">Diminished</option>
+                    <option value="aug">Augmented</option>
+                    <option value="sus2">Sus2</option>
+                    <option value="sus4">Sus4</option>
+                  </select>
+                </div>
+              </div>
             </div>
-            <div id="substitution-chips" class="flex flex-wrap gap-1.5"></div>
+
+            <!-- Collapsible Extensions Field -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-extensions')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Extensions</span>
+                <span id="arrow-field-extensions" class="text-purple-300">▾</span>
+              </button>
+              <div id="body-field-extensions" class="collapsible-body grid grid-cols-4 gap-1.5 mt-2">
+                <button id="ext-7" type="button" onclick="toggleExtension('7')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">7th</button>
+                <button id="ext-9" type="button" onclick="toggleExtension('9')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">9th</button>
+                <button id="ext-11" type="button" onclick="toggleExtension('11')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">11th</button>
+                <button id="ext-13" type="button" onclick="toggleExtension('13')" class="ext-btn py-1 rounded-lg text-xs font-mono font-semibold bg-studio-950 text-zinc-400 border border-purple-900/40 transition">13th</button>
+              </div>
+            </div>
+
+            <!-- Collapsible Voicing & Inversion Field -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-voicing-inv')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Voicing &amp; Inversion</span>
+                <span id="arrow-field-voicing-inv" class="text-purple-300">▾</span>
+              </button>
+              <div id="body-field-voicing-inv" class="collapsible-body grid grid-cols-2 gap-2 mt-2">
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Voicing</label>
+                  <select id="insp-voicing" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+                    <option value="close">Close</option>
+                    <option value="open">Open</option>
+                    <option value="drop2">Drop-2</option>
+                    <option value="spread">Spread</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Inversion</label>
+                  <select id="insp-inversion" onchange="updateSelectedChordFromInspector()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 focus:outline-none focus:border-purple-400">
+                    <option value="0">Root</option>
+                    <option value="1">1st Inv</option>
+                    <option value="2">2nd Inv</option>
+                    <option value="3">3rd Inv</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Substitutions Field -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="toggleCollapsible('field-substitutions')" class="flex items-center gap-1.5 text-[10px] font-mono uppercase text-zinc-300">
+                  <span id="arrow-field-substitutions" class="text-purple-300">▾</span>
+                  <span>Substitutions</span>
+                </button>
+                <button type="button" onclick="applyRandomLogicalSubstitution()" class="px-2 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 text-[11px] font-medium transition">
+                  Random Sub
+                </button>
+              </div>
+              <div id="body-field-substitutions" class="collapsible-body mt-2">
+                <div id="substitution-chips" class="flex flex-wrap gap-1.5"></div>
+              </div>
+            </div>
           </div>
         </section>
 
         <!-- Right: Motions & Synth Voices -->
-        <section class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3.5">
+        <section id="sec-motions" class="xl:col-span-4 bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3">
           <div class="flex items-center justify-between border-b border-purple-900/40 pb-2.5">
-            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Motions &amp; Synths</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleCollapsible('sec-motions')" aria-label="Toggle Motions & Synths" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+                <span id="arrow-sec-motions">▾</span>
+              </button>
+              <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Motions &amp; Synths</h3>
+            </div>
             <span id="motion-active-badge" class="px-2 py-0.5 rounded bg-studio-950 border border-purple-500/40 font-mono text-[11px] text-purple-200">Arp Up</span>
           </div>
 
-          <div id="motion-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Rate</label>
-              <select id="motion-rate" onchange="updateMotionParams()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none">
-                <option value="1">1/4</option>
-                <option value="2" selected>1/8</option>
-                <option value="3">1/8T</option>
-                <option value="4">1/16</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Octaves</label>
-              <select id="motion-octaves" onchange="updateMotionParams()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none">
-                <option value="1" selected>1 Oct</option>
-                <option value="2">2 Oct</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
-                <span>GATE</span>
-                <span id="gate-val" class="text-purple-200">90%</span>
+          <div id="body-sec-motions" class="collapsible-body space-y-3">
+            <!-- Collapsible Pattern Presets -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-motion-patterns')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Motion Patterns</span>
+                <span id="arrow-field-motion-patterns" class="text-purple-300">▾</span>
+              </button>
+              <div id="body-field-motion-patterns" class="collapsible-body mt-2">
+                <div id="motion-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
               </div>
-              <input id="motion-gate" type="range" min="0" max="100" value="90" oninput="updateMotionParams()" class="w-full" />
             </div>
-            <div>
-              <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
-                <span>DENSITY</span>
-                <span id="density-val" class="text-purple-200">100%</span>
-              </div>
-              <input id="motion-density" type="range" min="25" max="100" value="100" oninput="updateMotionParams()" class="w-full" />
-            </div>
-          </div>
 
-          <div class="pt-2 border-t border-purple-900/40 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono text-zinc-400">Main Voice</span>
-              <select id="select-main-voice" onchange="updateTrackVoice('chords', this.value)" class="bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1 text-xs text-zinc-100 focus:outline-none">
-                <option value="epiano">Electric Piano</option>
-                <option value="pad">Analog Pad</option>
-                <option value="base_pad">Base Pad</option>
-                <option value="swell_pad">Lush Swell Pad</option>
-                <option value="string_swell">Cinematic Swell</option>
-                <option value="fm_chime">FM Chime Keys</option>
-                <option value="warm_poly">Warm Poly Synth</option>
-                <option value="ether_vox">Ether Choir Pad</option>
-                <option value="pluck">Pluck Synth</option>
-                <option value="brass">Synth Brass</option>
-                <option value="glass">Glass Keys</option>
-                <option value="organ">Organ</option>
-              </select>
+            <!-- Collapsible Rate & Gate/Density -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-motion-clock')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Clock, Gate &amp; Density</span>
+                <span id="arrow-field-motion-clock" class="text-purple-300">▾</span>
+              </button>
+              <div id="body-field-motion-clock" class="collapsible-body space-y-2.5 mt-2">
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Rate</label>
+                    <select id="motion-rate" onchange="updateMotionParams()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none">
+                      <option value="1">1/4</option>
+                      <option value="2" selected>1/8</option>
+                      <option value="3">1/8T</option>
+                      <option value="4">1/16</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[10px] font-mono uppercase text-zinc-400 mb-1">Octaves</label>
+                    <select id="motion-octaves" onchange="updateMotionParams()" class="w-full bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 focus:outline-none">
+                      <option value="1" selected>1 Oct</option>
+                      <option value="2">2 Oct</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                      <span>GATE</span>
+                      <span id="gate-val" class="text-purple-200">90%</span>
+                    </div>
+                    <input id="motion-gate" type="range" min="0" max="100" value="90" oninput="updateMotionParams()" class="w-full" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] font-mono text-zinc-400 mb-1">
+                      <span>DENSITY</span>
+                      <span id="density-val" class="text-purple-200">100%</span>
+                    </div>
+                    <input id="motion-density" type="range" min="25" max="100" value="100" oninput="updateMotionParams()" class="w-full" />
+                  </div>
+                </div>
+              </div>
             </div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-mono text-zinc-400">Chord Behind Arp</span>
-              <button id="btn-chord-behind-arp" type="button" onclick="toggleChordBehindArp()" class="px-2.5 py-0.5 rounded text-xs font-mono border transition bg-purple-500/20 text-purple-200 border-purple-500/40">ON</button>
+
+            <!-- Collapsible Synth Voices & Accompaniment -->
+            <div class="bg-studio-950/70 rounded-lg border border-purple-900/30 p-2">
+              <button type="button" onclick="toggleCollapsible('field-synth-routing')" class="w-full flex items-center justify-between text-[10px] font-mono uppercase text-zinc-300">
+                <span>Synth Voice &amp; Accompaniment</span>
+                <span id="arrow-field-synth-routing" class="text-purple-300">▾</span>
+              </button>
+              <div id="body-field-synth-routing" class="collapsible-body space-y-2 mt-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono text-zinc-400">Main Voice</span>
+                  <select id="select-main-voice" onchange="updateTrackVoice('chords', this.value)" class="bg-studio-950 border border-purple-900/40 rounded-lg px-2.5 py-1 text-xs text-zinc-100 focus:outline-none">
+                    <option value="epiano">Electric Piano</option>
+                    <option value="pad">Analog Pad</option>
+                    <option value="base_pad">Base Pad</option>
+                    <option value="swell_pad">Lush Swell Pad</option>
+                    <option value="string_swell">Cinematic Swell</option>
+                    <option value="fm_chime">FM Chime Keys</option>
+                    <option value="warm_poly">Warm Poly Synth</option>
+                    <option value="ether_vox">Ether Choir Pad</option>
+                    <option value="pluck">Pluck Synth</option>
+                    <option value="brass">Synth Brass</option>
+                    <option value="glass">Glass Keys</option>
+                    <option value="organ">Organ</option>
+                  </select>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-mono text-zinc-400">Chord Behind Arp</span>
+                  <button id="btn-chord-behind-arp" type="button" onclick="toggleChordBehindArp()" class="px-2.5 py-0.5 rounded text-xs font-mono border transition bg-purple-500/20 text-purple-200 border-purple-500/40">ON</button>
+                </div>
+                <label for="chk-bass-behind-chord" class="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
+                  <span class="text-[11px] font-mono text-purple-200">Bass Behind Chord</span>
+                  <input id="chk-bass-behind-chord" type="checkbox" checked onchange="toggleBassBehindChord(this.checked)" class="w-4 h-4 rounded accent-purple-500 bg-studio-950 border border-purple-500/50 cursor-pointer" />
+                </label>
+              </div>
             </div>
-            <label for="chk-bass-behind-chord" class="flex items-center justify-between gap-2 cursor-pointer pt-0.5">
-              <span class="text-[11px] font-mono text-purple-200">Bass Behind Chord</span>
-              <input id="chk-bass-behind-chord" type="checkbox" checked onchange="toggleBassBehindChord(this.checked)" class="w-4 h-4 rounded accent-purple-500 bg-studio-950 border border-purple-500/50 cursor-pointer" />
-            </label>
           </div>
         </section>
       </div>
@@ -394,25 +649,37 @@
     <!-- =================================================================== -->
     <div id="view-explore" class="workflow-view hidden">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
-        <section class="lg:col-span-7 bg-studio-900 rounded-xl border border-purple-900/40 p-4 flex flex-col items-center justify-center">
+        <section id="sec-explore-wheel" class="lg:col-span-7 bg-studio-900 rounded-xl border border-purple-900/40 p-4 flex flex-col items-center justify-center">
           <div class="w-full flex items-center justify-between gap-2 mb-2">
-            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Circle of Fifths (C Top)</h3>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="toggleCollapsible('sec-explore-wheel')" aria-label="Toggle Circle of Fifths" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+                <span id="arrow-sec-explore-wheel">▾</span>
+              </button>
+              <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Circle of Fifths (C Top)</h3>
+            </div>
             <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-400">
               <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400"></span>Key</span>
               <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-zinc-500"></span>Scale</span>
               <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full border border-purple-300 bg-purple-600"></span>Path</span>
             </div>
           </div>
-          <div class="w-full max-w-[540px] aspect-square flex items-center justify-center">
+          <div id="body-sec-explore-wheel" class="collapsible-body w-full max-w-[540px] aspect-square flex items-center justify-center">
             <svg id="fifths-wheel-svg" viewBox="-230 -230 460 460" class="w-full h-full"></svg>
           </div>
         </section>
 
-        <section class="lg:col-span-5 bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
-          <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Related Chords</h3>
-          <div id="harmonic-neighborhood-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
-          <div class="bg-studio-950 rounded-lg border border-purple-900/40 p-3">
-            <p id="harmonic-tip-text" class="text-xs text-zinc-400 leading-relaxed"></p>
+        <section id="sec-explore-related" class="lg:col-span-5 bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleCollapsible('sec-explore-related')" aria-label="Toggle Related Chords" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+              <span id="arrow-sec-explore-related">▾</span>
+            </button>
+            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Related Chords</h3>
+          </div>
+          <div id="body-sec-explore-related" class="collapsible-body space-y-3">
+            <div id="harmonic-neighborhood-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <div class="bg-studio-950 rounded-lg border border-purple-900/40 p-3">
+              <p id="harmonic-tip-text" class="text-xs text-zinc-400 leading-relaxed"></p>
+            </div>
           </div>
         </section>
       </div>
@@ -422,21 +689,196 @@
     <!-- VIEW 3: ARRANGE (MULTI-LANE DAW TIMELINE)                           -->
     <!-- =================================================================== -->
     <div id="view-arrange" class="workflow-view hidden">
-      <section class="bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
+      <section id="sec-arrange-lanes" class="bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
         <div class="flex items-center justify-between border-b border-purple-900/40 pb-2.5">
-          <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Arrangement Lanes</h3>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="toggleCollapsible('sec-arrange-lanes')" aria-label="Toggle Arrangement Lanes" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+              <span id="arrow-sec-arrange-lanes">▾</span>
+            </button>
+            <h3 class="text-xs font-medium uppercase tracking-wider text-purple-300/80">Arrangement Lanes</h3>
+          </div>
           <span class="text-xs font-mono text-zinc-400"><span id="arrange-bar-count" class="text-purple-200">4</span> Bars</span>
         </div>
-        <div id="arrangement-lanes" class="space-y-2"></div>
+        <div id="body-sec-arrange-lanes" class="collapsible-body">
+          <div id="arrangement-lanes" class="space-y-2"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: VISUALIZE (BUBBLE DISCOVERY & MODULATION PATHWAYS)          -->
+    <!-- =================================================================== -->
+    <div id="view-visualize" class="workflow-view hidden space-y-3.5">
+      <!-- Top Bar: Current Scale Diatonic Chord Strip + Mode Switcher -->
+      <section class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[11px] font-mono uppercase tracking-wider text-purple-300/80">Current Scale</span>
+            <span id="vis-current-scale-badge" class="px-2.5 py-1 rounded-lg bg-studio-950 border border-purple-900/50 text-xs font-mono text-purple-200">C Dorian</span>
+            <div id="vis-scale-chords-strip" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+
+          <div class="flex items-center bg-studio-950 p-0.5 rounded-lg border border-purple-900/40">
+            <button id="vis-subtab-discover" type="button" onclick="setVisualizeSubTab('discover')" class="px-3 py-1 rounded-md text-xs font-medium transition bg-purple-500 text-zinc-950">Discover Bubbles</button>
+            <button id="vis-subtab-branching" type="button" onclick="setVisualizeSubTab('branching')" class="px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200">Branching Tree</button>
+            <button id="vis-subtab-modulation" type="button" onclick="setVisualizeSubTab('modulation')" class="px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200">Modulation Pathway</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW A: HARMONIC BUBBLE CLOUD (SCALER 3 DISCOVER STYLE) -->
+      <section id="vis-panel-discover" class="bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="shuffleVisualizeBubbles()" title="Shuffle Harmonic Cloud" class="px-2.5 py-1 rounded-lg bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 text-xs font-mono transition">
+              🎲 Shuffle
+            </button>
+            <button id="vis-filter-all" type="button" onclick="setVisualizeBubbleFilter('all')" class="vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-teal-400 text-zinc-950 transition">All</button>
+            <button id="vis-filter-diatonic" type="button" onclick="setVisualizeBubbleFilter('diatonic')" class="vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-purple-400 transition">Diatonic</button>
+            <button id="vis-filter-borrowed" type="button" onclick="setVisualizeBubbleFilter('borrowed')" class="vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-purple-400 transition">Borrowed</button>
+            <button id="vis-filter-adventurous" type="button" onclick="setVisualizeBubbleFilter('adventurous')" class="vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-purple-400 transition">Adventurous</button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-mono text-zinc-400 hidden sm:inline">Click bubble to play · Click + to append</span>
+            <button type="button" onclick="fillProgressionFromBubbles(false)" class="px-2.5 py-1 rounded-lg bg-studio-950 hover:bg-studio-850 text-zinc-200 border border-purple-900/40 text-xs transition">
+              Fill 8 Bars
+            </button>
+            <button type="button" onclick="fillProgressionFromBubbles(true)" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 text-xs font-medium transition">
+              Replace Progression
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-studio-950 rounded-xl border border-purple-900/40 overflow-hidden">
+          <svg id="vis-bubbles-svg" viewBox="0 0 920 390" class="w-full h-[320px] sm:h-[390px] block"></svg>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW A2: LEFT-TO-RIGHT BRANCHING RESOLUTION BUBBLES -->
+      <section id="vis-panel-branching" class="hidden bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-900/40 pb-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono uppercase text-zinc-400 mr-1">Resolution Intent</span>
+            <button id="vis-branch-mode-resolve" type="button" onclick="setBranchResolutionMode('resolve')" class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-400 text-zinc-950 transition">
+              Resolve Home
+            </button>
+            <button id="vis-branch-mode-wait" type="button" onclick="setBranchResolutionMode('wait')" class="px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-amber-400 transition">
+              Wait to Resolve
+            </button>
+            <button id="vis-branch-mode-deceptive" type="button" onclick="setBranchResolutionMode('deceptive')" class="px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-purple-400 transition">
+              Delay &amp; Sidestep
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="stepBranchForwardAuto()" class="px-2.5 py-1 rounded-lg bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-500/40 text-xs font-mono transition">
+              + Step Branch
+            </button>
+            <button type="button" onclick="resetBranchTreePath()" class="px-2.5 py-1 rounded-lg bg-studio-950 hover:bg-studio-850 text-zinc-300 border border-purple-900/40 text-xs transition">
+              Reset Root
+            </button>
+            <button type="button" onclick="applyBranchPathToProgression(true)" class="px-2.5 py-1 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 text-xs font-medium transition">
+              Use Branch Path
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Left-to-Right Path Breadcrumb -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-studio-950/80 border border-purple-900/40 rounded-lg px-3 py-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-mono uppercase text-zinc-400">Active Path:</span>
+            <div id="vis-branch-path-pills" class="flex flex-wrap items-center gap-1"></div>
+          </div>
+          <span id="vis-branch-status-hint" class="text-[11px] font-mono text-purple-300">Click any bubble left-to-right to steer resolution</span>
+        </div>
+
+        <!-- Interactive Left-to-Right Branching Bubbles Canvas -->
+        <div class="w-full bg-studio-950 rounded-xl border border-purple-900/40 overflow-hidden">
+          <svg id="vis-branch-svg" viewBox="0 0 940 390" class="w-full h-[330px] sm:h-[390px] block"></svg>
+        </div>
+      </section>
+
+      <!-- SUB-VIEW B: MODULATION PATHWAY & DUAL-RING CIRCLE OF FIFTHS -->
+      <section id="vis-panel-modulation" class="hidden bg-studio-900 rounded-xl border border-purple-900/40 p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-purple-900/40 pb-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="vis-mod-tab-progression" type="button" onclick="setModulationCategory('progression')" class="vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-purple-500 text-zinc-950 transition">Progression</button>
+            <button id="vis-mod-tab-secondary" type="button" onclick="setModulationCategory('secondary')" class="vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-studio-950 text-zinc-400 hover:text-purple-200 transition">Secondary Scale</button>
+            <button id="vis-mod-tab-modal" type="button" onclick="setModulationCategory('modal')" class="vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-studio-950 text-zinc-400 hover:text-purple-200 transition">Modal Interchange</button>
+            <button id="vis-mod-tab-mediants" type="button" onclick="setModulationCategory('mediants')" class="vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-studio-950 text-zinc-400 hover:text-purple-200 transition">Mediants</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-mono text-zinc-400">Destination</span>
+            <select id="vis-dest-root" onchange="updateModulationDestination()" class="bg-studio-950 border border-purple-900/50 rounded-lg px-2 py-1 text-xs font-mono text-purple-200 focus:outline-none"></select>
+            <select id="vis-dest-scale" onchange="updateModulationDestination()" class="bg-studio-950 border border-purple-900/50 rounded-lg px-2 py-1 text-xs text-zinc-200 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+          <!-- Left: Dual-Ring Interactive Circle of Fifths -->
+          <div class="lg:col-span-5 bg-studio-950 rounded-xl border border-purple-900/40 p-3 flex flex-col items-center justify-center">
+            <svg id="vis-mod-wheel-svg" viewBox="-175 -175 350 350" class="w-full max-w-[330px] aspect-square"></svg>
+            <div class="flex items-center gap-4 text-[10px] font-mono text-zinc-400 mt-1">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full border border-sky-400 bg-sky-500/30"></span>Source Key</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-teal-400"></span>Destination Key</span>
+            </div>
+          </div>
+
+          <!-- Right: Main Track -> Modulation Pathway -> Destination Scale Chords -->
+          <div class="lg:col-span-7 bg-studio-950 rounded-xl border border-purple-900/40 p-4 space-y-4">
+            <!-- Row 1: Main Track Chords -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono text-zinc-400">Main Track Chords (Click to audition)</span>
+                <span class="text-[10px] font-mono text-purple-300">Source: <span id="vis-src-key-label">C Dorian</span></span>
+              </div>
+              <div id="vis-mod-main-chords" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Row 2: Modulation Pathway -->
+            <div class="pl-4 border-l-2 border-dashed border-sky-400/50 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-mono text-sky-300">Modulation Pathway</span>
+                  <div class="flex items-center gap-1 bg-studio-900 px-1.5 py-0.5 rounded border border-purple-900/40 text-[11px] font-mono">
+                    <button type="button" onclick="stepModulationPathway(-1)" class="text-zinc-400 hover:text-white px-1">‹</button>
+                    <span id="vis-pathway-counter" class="text-purple-200">1 / 2</span>
+                    <button type="button" onclick="stepModulationPathway(1)" class="text-zinc-400 hover:text-white px-1">›</button>
+                  </div>
+                </div>
+                <button type="button" onclick="appendModulationPathwayToProgression()" class="px-2.5 py-1 rounded-md bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 border border-sky-400/40 text-[11px] font-mono transition">
+                  + Add Pathway
+                </button>
+              </div>
+              <div id="vis-mod-pathway-chords" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Row 3: Destination Scale Chords -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="text-[11px] font-mono text-teal-300">Destination Scale Chords (Click to play · + to add)</span>
+                <button type="button" onclick="applyDestinationKeyToGlobal()" class="px-2 py-0.5 rounded bg-teal-400/20 hover:bg-teal-400/30 text-teal-200 border border-teal-400/40 text-[10px] font-mono transition">
+                  Switch Global Key →
+                </button>
+              </div>
+              <div id="vis-mod-dest-chords" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
 
     <!-- =================================================================== -->
     <!-- LIVE VISUALIZATION: LARGE CIRCLE OF FIFTHS + PIANO KEYBOARD         -->
     <!-- =================================================================== -->
-    <section class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3">
+    <section id="sec-live-vis" class="bg-studio-900 rounded-xl border border-purple-900/40 p-3.5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-baseline gap-2.5">
+        <div class="flex items-center gap-2.5">
+          <button type="button" onclick="toggleCollapsible('sec-live-vis')" aria-label="Toggle Live Visualizer & Piano" class="px-1.5 py-0.5 rounded bg-studio-950 hover:bg-studio-850 text-purple-200 border border-purple-900/40 text-xs font-mono transition">
+            <span id="arrow-sec-live-vis">▾</span>
+          </button>
           <span id="live-chord-title" class="text-sm font-semibold text-purple-200">Cmaj9</span>
           <span id="live-chord-notes" class="text-xs font-mono text-zinc-400">C4 · E4 · G4 · B4 · D5</span>
         </div>
@@ -451,7 +893,7 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+      <div id="body-sec-live-vis" class="collapsible-body grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
         <!-- Large Live Circle of Fifths -->
         <div id="live-fifths-container" style="height: 320px;" class="lg:col-span-5 bg-studio-950 rounded-lg border border-purple-900/40 flex items-center justify-center p-2 transition-[height] duration-150">
           <svg id="live-fifths-svg" viewBox="-135 -135 270 270" class="w-full h-full"></svg>
@@ -616,7 +1058,7 @@
         const genre = genresOrder[i % genresOrder.length];
         const pool = templatesByGenre[genre];
         const tpl = pool[Math.floor(i / genresOrder.length) % pool.length];
-        const transpose = (i * 3) % 12;
+        const transpose = 0;
         const rootName = NOTE_NAMES[transpose];
 
         const chords = tpl.degrees.map((deg, idx) => ({
@@ -638,66 +1080,185 @@
         counter++;
       }
 
-      // Add 8+ chord multi-bar progressions across genres
       const longProgressionTemplates = [
         {
           id: 'long-neo-soul-8',
-          name: '8-Bar Velvet Odyssey in Eb',
+          name: '8-Bar Velvet Odyssey in C',
           genre: 'Neo-Soul',
-          mood: 'Extended & Lush (8 Chords)',
-          degrees: [3, 0, 5, 10, 3, 8, 2, 10],
-          quals: ['maj', 'min', 'min', 'maj', 'maj', 'maj', 'min', 'sus4'],
-          exts: [['7', '9'], ['7', '9'], ['7', '9', '11'], ['7', '13'], ['7', '9', '13'], ['7', '9'], ['7', '11'], ['7']],
+          mood: 'Extended & Lush (8 Bars)',
+          degrees: [0, 9, 2, 7, 0, 5, 11, 4],
+          quals: ['maj', 'min', 'min', 'maj', 'maj', 'maj', 'dim', 'maj'],
+          exts: [['7', '9'], ['7', '9'], ['7', '9', '11'], ['7', '13'], ['7', '9', '13'], ['7', '9'], ['7'], ['7', '9']],
           voic: 'drop2'
         },
         {
+          id: 'long-neo-soul-8-b',
+          name: '8-Bar Rosewater Turnaround in C',
+          genre: 'Neo-Soul',
+          mood: 'Gospel-Inflected & Warm (8 Bars)',
+          degrees: [5, 4, 9, 2, 7, 0, 2, 7],
+          quals: ['maj', 'maj', 'min', 'min', 'maj', 'maj', 'min', 'sus4'],
+          exts: [['7', '9'], ['7'], ['7', '9'], ['7', '11'], ['7', '13'], ['7', '9'], ['7', '9'], ['7', '13']],
+          voic: 'drop2'
+        },
+        {
+          id: 'long-neo-soul-8-c',
+          name: '8-Bar Midnight Rhodes Suite in C',
+          genre: 'Neo-Soul',
+          mood: 'Chromatic & Silky (8 Bars)',
+          degrees: [0, 4, 9, 7, 5, 4, 2, 7],
+          quals: ['maj', 'min', 'min', 'min', 'maj', 'min', 'min', 'maj'],
+          exts: [['7', '9'], ['7', '9'], ['7', '11'], ['7'], ['7', '9', '13'], ['7'], ['7', '9'], ['7', '13']],
+          voic: 'open'
+        },
+        {
           id: 'long-lofi-8',
-          name: '8-Bar Midnight Tape Journey in F',
+          name: '8-Bar Midnight Tape Journey in C',
           genre: 'Lo-Fi',
-          mood: 'Dreamy & Evolving (8 Chords)',
-          degrees: [5, 2, 7, 0, 5, 9, 7, 0],
-          quals: ['maj', 'min', 'min', 'maj', 'maj', 'min', 'maj', 'maj'],
-          exts: [['7', '9'], ['7', '9'], ['7'], ['7', '9'], ['9'], ['7', '9'], ['7', '13'], ['7', '9']],
+          mood: 'Dreamy & Evolving (8 Bars)',
+          degrees: [0, 9, 2, 7, 4, 9, 5, 7],
+          quals: ['maj', 'min', 'min', 'maj', 'min', 'min', 'maj', 'maj'],
+          exts: [['7', '9'], ['7', '9'], ['7'], ['7', '13'], ['7'], ['7', '9'], ['7', '9'], ['sus4', '7']],
           voic: 'close'
         },
         {
+          id: 'long-lofi-8-b',
+          name: '8-Bar Rainy Window Loop in C',
+          genre: 'Lo-Fi',
+          mood: 'Nostalgic & Gentle (8 Bars)',
+          degrees: [5, 7, 4, 9, 2, 7, 0, 0],
+          quals: ['maj', 'maj', 'min', 'min', 'min', 'maj', 'maj', 'maj'],
+          exts: [['7', '9'], ['7', '13'], ['7', '9'], ['7', '9'], ['7', '11'], ['7'], ['7', '9'], ['7', '9', '13']],
+          voic: 'close'
+        },
+        {
+          id: 'long-lofi-8-c',
+          name: '8-Bar Dusty Vinyl Reverie in C',
+          genre: 'Lo-Fi',
+          mood: 'Chill & Reflective (8 Bars)',
+          degrees: [0, 4, 5, 8, 0, 9, 2, 7],
+          quals: ['maj', 'min', 'maj', 'maj', 'maj', 'min', 'min', 'maj'],
+          exts: [['7', '9'], ['7'], ['7', '9'], ['7', '9'], ['7', '9'], ['7', '9'], ['7'], ['7', '13']],
+          voic: 'open'
+        },
+        {
           id: 'long-synthwave-8',
-          name: '8-Bar Neon Freeway Run in A',
+          name: '8-Bar Neon Freeway Run in C',
           genre: 'Synthwave',
-          mood: 'Driving & Wide (8 Chords)',
-          degrees: [9, 5, 0, 7, 9, 2, 5, 7],
+          mood: 'Driving & Wide (8 Bars)',
+          degrees: [0, 8, 10, 7, 0, 5, 8, 10],
           quals: ['min', 'maj', 'maj', 'maj', 'min', 'min', 'maj', 'maj'],
           exts: [['7'], ['9'], [], ['sus4'], ['7', '9'], ['7'], ['9'], ['7']],
           voic: 'open'
         },
         {
-          id: 'long-cinema-9',
-          name: '9-Bar Sovereign Horizon in C',
+          id: 'long-synthwave-8-b',
+          name: '8-Bar Chrome Skyline in C',
+          genre: 'Synthwave',
+          mood: 'Anthemic & Retro (8 Bars)',
+          degrees: [0, 7, 9, 5, 0, 4, 5, 7],
+          quals: ['maj', 'maj', 'min', 'maj', 'maj', 'min', 'maj', 'sus4'],
+          exts: [['9'], [], ['7'], ['9'], [], ['7'], ['9'], ['7']],
+          voic: 'open'
+        },
+        {
+          id: 'long-synthwave-8-c',
+          name: '8-Bar Starlight Overdrive in C',
+          genre: 'Synthwave',
+          mood: 'Euphoric & Pulse-Driven (8 Bars)',
+          degrees: [0, 3, 8, 10, 5, 3, 8, 7],
+          quals: ['min', 'maj', 'maj', 'maj', 'min', 'maj', 'maj', 'maj'],
+          exts: [['7'], ['9'], ['7', '9'], [], ['7', '9'], [], ['9'], ['sus4']],
+          voic: 'spread'
+        },
+        {
+          id: 'long-cinema-8',
+          name: '8-Bar Sovereign Horizon in C',
           genre: 'Cinema/Score',
-          mood: 'Cinematic Arc (9 Chords)',
-          degrees: [0, 8, 3, 5, 9, 4, 5, 7, 0],
-          quals: ['maj', 'maj', 'maj', 'maj', 'min', 'min', 'min', 'maj', 'maj'],
-          exts: [['9'], ['7', '9'], ['7'], ['7', '9'], ['7', '9'], ['7'], ['7', '11'], ['sus4', '7'], ['9', '13']],
+          mood: 'Cinematic Arc (8 Bars)',
+          degrees: [0, 8, 3, 10, 5, 0, 8, 7],
+          quals: ['maj', 'maj', 'maj', 'maj', 'min', 'maj', 'maj', 'sus4'],
+          exts: [['9'], ['7', '9'], ['7'], ['9'], ['7', '11'], ['9'], ['7', '9'], ['7']],
+          voic: 'spread'
+        },
+        {
+          id: 'long-cinema-8-b',
+          name: '8-Bar Ascent of Light in C',
+          genre: 'Cinema/Score',
+          mood: 'Sweeping & Noble (8 Bars)',
+          degrees: [0, 9, 5, 7, 4, 9, 2, 7],
+          quals: ['maj', 'min', 'maj', 'maj', 'min', 'min', 'min', 'maj'],
+          exts: [['9'], ['7', '9'], ['7', '9'], ['sus4'], ['7'], ['7', '9'], ['7', '11'], ['9']],
+          voic: 'spread'
+        },
+        {
+          id: 'long-cinema-8-c',
+          name: '8-Bar Northern Aurora in C',
+          genre: 'Cinema/Score',
+          mood: 'Ethereal & Expansive (8 Bars)',
+          degrees: [0, 2, 4, 5, 9, 8, 5, 7],
+          quals: ['maj', 'maj', 'min', 'maj', 'min', 'maj', 'min', 'sus4'],
+          exts: [['9'], ['9'], ['7'], ['7', '9'], ['7', '9'], ['7', '9'], ['7'], ['7']],
           voic: 'spread'
         },
         {
           id: 'long-jazz-8',
-          name: '8-Bar Dorian & Coltrane Cycle in D#',
+          name: '8-Bar Dorian & Coltrane Cycle in C',
           genre: 'Modal/Jazz',
-          mood: 'Sophisticated & Harmonic (8 Chords)',
-          degrees: [3, 10, 3, 8, 1, 6, 10, 3],
-          quals: ['min', 'maj', 'min', 'maj', 'maj', 'maj', 'maj', 'min'],
-          exts: [['7', '9', '11'], ['7', '13'], ['7', '9'], ['7', '9'], ['7', '9'], ['7', '9'], ['7', '13'], ['7', '9', '11']],
+          mood: 'Sophisticated & Harmonic (8 Bars)',
+          degrees: [0, 7, 0, 5, 10, 3, 8, 7],
+          quals: ['min', 'maj', 'min', 'maj', 'maj', 'maj', 'maj', 'maj'],
+          exts: [['7', '9', '11'], ['7', '13'], ['7', '9'], ['7', '9'], ['7', '9'], ['7', '9'], ['7', '13'], ['7', '9']],
+          voic: 'drop2'
+        },
+        {
+          id: 'long-jazz-8-b',
+          name: '8-Bar Autumn Leaves in C',
+          genre: 'Modal/Jazz',
+          mood: 'Classic Standard Form (8 Bars)',
+          degrees: [2, 7, 0, 5, 11, 4, 9, 9],
+          quals: ['min', 'maj', 'maj', 'maj', 'dim', 'maj', 'min', 'min'],
+          exts: [['7', '9'], ['7', '13'], ['7', '9'], ['7', '9'], ['7'], ['7', '9'], ['7', '9'], ['7', '9', '11']],
+          voic: 'drop2'
+        },
+        {
+          id: 'long-jazz-8-c',
+          name: '8-Bar Lydian & Altered Bridge in C',
+          genre: 'Modal/Jazz',
+          mood: 'Modern Fusion & Airy (8 Bars)',
+          degrees: [0, 2, 4, 9, 2, 7, 1, 0],
+          quals: ['maj', 'maj', 'min', 'min', 'min', 'maj', 'maj', 'maj'],
+          exts: [['7', '9'], ['7', '13'], ['7', '9'], ['7', '9'], ['7', '11'], ['7', '13'], ['7', '9'], ['7', '9', '13']],
           voic: 'drop2'
         },
         {
           id: 'long-pop-8',
-          name: '8-Bar Skylight Anthem in G',
+          name: '8-Bar Skylight Anthem in C',
           genre: 'Pop',
-          mood: 'Uplifting & Full (8 Chords)',
-          degrees: [7, 4, 0, 2, 7, 4, 0, 2],
-          quals: ['maj', 'min', 'maj', 'maj', 'maj', 'min', 'maj', 'sus4'],
-          exts: [['9'], ['7'], [], ['9'], ['7', '9'], ['7'], ['9'], ['7']],
+          mood: 'Uplifting & Full (8 Bars)',
+          degrees: [0, 7, 9, 5, 0, 7, 5, 7],
+          quals: ['maj', 'maj', 'min', 'maj', 'maj', 'maj', 'maj', 'sus4'],
+          exts: [['9'], [], ['7'], ['9'], [], ['7'], ['9'], []],
+          voic: 'close'
+        },
+        {
+          id: 'long-pop-8-b',
+          name: '8-Bar Golden Hour Chorus in C',
+          genre: 'Pop',
+          mood: 'Bright & Emotional (8 Bars)',
+          degrees: [0, 4, 5, 7, 9, 4, 5, 7],
+          quals: ['maj', 'min', 'maj', 'maj', 'min', 'min', 'maj', 'maj'],
+          exts: [[], ['7'], ['9'], [], ['7', '9'], ['7'], ['9'], ['sus4']],
+          voic: 'open'
+        },
+        {
+          id: 'long-pop-8-c',
+          name: '8-Bar Electric Heartbeat in C',
+          genre: 'Pop',
+          mood: 'Catchy & Modern (8 Bars)',
+          degrees: [9, 5, 0, 7, 9, 5, 2, 7],
+          quals: ['min', 'maj', 'maj', 'maj', 'min', 'maj', 'min', 'sus4'],
+          exts: [['7'], ['9'], [], [], ['7', '9'], ['9'], ['7'], ['7']],
           voic: 'close'
         }
       ];
@@ -709,7 +1270,7 @@
           genre: tpl.genre,
           mood: tpl.mood,
           chords: tpl.degrees.map((deg, idx) => ({
-            root: deg,
+            root: deg % 12,
             quality: tpl.quals[idx],
             ext: [...tpl.exts[idx]],
             inversion: idx % 3 === 1 ? 1 : 0,
@@ -733,6 +1294,268 @@
 
     const GENRES = ['All', 'Neo-Soul', 'Lo-Fi', 'Synthwave', 'Cinema/Score', 'Pop', 'Modal/Jazz'];
 
+    const DRUM_KITS = {
+      default_808: {
+        label: 'Def808',
+        name: 'Default 808',
+        kick: { startFreq: 148, midFreq: 44, endFreq: 36, decay: 0.34, clickFreq: 420, wave: 'sine', drive: 1.0 },
+        snare: { bandFreq: 1750, q: 0.85, noiseDecay: 0.21, bodyStart: 210, bodyEnd: 95, bodyDecay: 0.12 },
+        hat: { hpFreq: 6800, decay: 0.055, gain: 0.24 },
+        openHat: { hpFreq: 5600, decay: 0.24, gain: 0.26 }
+      },
+      analog_909: {
+        label: 'Ana909',
+        name: 'Analog 909',
+        kick: { startFreq: 175, midFreq: 54, endFreq: 42, decay: 0.28, clickFreq: 680, wave: 'sine', drive: 1.15 },
+        snare: { bandFreq: 2150, q: 0.7, noiseDecay: 0.25, bodyStart: 245, bodyEnd: 115, bodyDecay: 0.11 },
+        hat: { hpFreq: 7900, decay: 0.045, gain: 0.27 },
+        openHat: { hpFreq: 6400, decay: 0.31, gain: 0.28 }
+      },
+      acoustic_room: {
+        label: 'Acous',
+        name: 'Acoustic Room',
+        kick: { startFreq: 122, midFreq: 58, endFreq: 48, decay: 0.22, clickFreq: 310, wave: 'triangle', drive: 0.95 },
+        snare: { bandFreq: 1450, q: 1.05, noiseDecay: 0.17, bodyStart: 195, bodyEnd: 120, bodyDecay: 0.14 },
+        hat: { hpFreq: 6100, decay: 0.05, gain: 0.21 },
+        openHat: { hpFreq: 5100, decay: 0.22, gain: 0.23 }
+      },
+      lofi_crisp: {
+        label: 'LoFiTape',
+        name: 'Lo-Fi Tape',
+        kick: { startFreq: 112, midFreq: 48, endFreq: 39, decay: 0.3, clickFreq: 240, wave: 'sine', drive: 0.92 },
+        snare: { bandFreq: 1280, q: 1.15, noiseDecay: 0.16, bodyStart: 170, bodyEnd: 88, bodyDecay: 0.13 },
+        hat: { hpFreq: 5200, decay: 0.06, gain: 0.19 },
+        openHat: { hpFreq: 4400, decay: 0.2, gain: 0.2 }
+      },
+      cyber_fm: {
+        label: 'CyberFM',
+        name: 'Cyber FM',
+        kick: { startFreq: 210, midFreq: 52, endFreq: 34, decay: 0.32, clickFreq: 920, wave: 'triangle', drive: 1.2 },
+        snare: { bandFreq: 2600, q: 0.65, noiseDecay: 0.19, bodyStart: 320, bodyEnd: 105, bodyDecay: 0.1 },
+        hat: { hpFreq: 8600, decay: 0.038, gain: 0.25 },
+        openHat: { hpFreq: 7200, decay: 0.26, gain: 0.25 }
+      }
+    };
+
+    function create1BarGroove(pattern) {
+      const norm = (arr) => Array.from({ length: 16 }, (_, s) => (arr && arr[s] ? 1 : 0));
+      return {
+        kick: norm(pattern.kick),
+        snare: norm(pattern.snare),
+        hat: norm(pattern.hat),
+        openHat: norm(pattern.openHat)
+      };
+    }
+
+    const DRUM_GROOVES = {
+      four_on_floor: {
+        label: '4-Floor',
+        name: 'Four-on-the-Floor',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+        })
+      },
+      boom_bap: {
+        label: 'BoomBap',
+        name: 'Boom Bap',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+          hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+        })
+      },
+      halftime_trap: {
+        label: 'HalfTrap',
+        name: 'Half-Time Trap',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0],
+          snare: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          openHat: [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+        })
+      },
+      neosoul_pocket: {
+        label: 'NeoPocket',
+        name: 'Neo-Soul Pocket',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+          hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+        })
+      },
+      synthwave_pulse: {
+        label: 'SynthPulse',
+        name: 'Synthwave Pulse',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          openHat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
+        })
+      },
+      uk_garage: {
+        label: 'UKGShuffle',
+        name: 'UK Garage Shuffle',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0],
+          hat: [1, 1, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1],
+          openHat: [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+        })
+      },
+      dnb_break: {
+        label: 'DnBBreak',
+        name: 'DnB Breakbeat',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1],
+          hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+          openHat: [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+        })
+      },
+      bossa_groove: {
+        label: 'Bossa',
+        name: 'Bossa Syncopation',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 0],
+          snare: [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0],
+          hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+        })
+      },
+      afro_clave: {
+        label: 'AfroClave',
+        name: 'Afro-Cuban Clave',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0],
+          snare: [0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0],
+          hat: [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0]
+        })
+      },
+      dub_steppers: {
+        label: 'DubStep',
+        name: 'Dub Steppers',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          hat: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+        })
+      },
+      hiphop_dilla: {
+        label: 'SwingPkt',
+        name: 'Swing Pocket',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
+          hat: [1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0]
+        })
+      },
+      electro_funk: {
+        label: 'ElectroFunk',
+        name: 'Electro Funk',
+        ...create1BarGroove({
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0],
+          snare: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
+          hat: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+          openHat: [0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1]
+        })
+      }
+    };
+
+    const DRUM_STORAGE_KEY = 'harmoniq_saved_default_drumkit_v1';
+
+    function loadSavedDefaultDrumKit() {
+      try {
+        const raw = localStorage.getItem(DRUM_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return;
+
+        if (parsed.kitSpec && typeof parsed.kitSpec === 'object') {
+          DRUM_KITS.default_808 = {
+            ...DRUM_KITS.default_808,
+            ...parsed.kitSpec,
+            kick: { ...DRUM_KITS.default_808.kick, ...(parsed.kitSpec.kick || {}) },
+            snare: { ...DRUM_KITS.default_808.snare, ...(parsed.kitSpec.snare || {}) },
+            hat: { ...DRUM_KITS.default_808.hat, ...(parsed.kitSpec.hat || {}) },
+            openHat: { ...DRUM_KITS.default_808.openHat, ...(parsed.kitSpec.openHat || {}) }
+          };
+        }
+        if (parsed.groovePattern && typeof parsed.groovePattern === 'object') {
+          const baseGroove = DRUM_GROOVES.four_on_floor;
+          DRUM_GROOVES.four_on_floor = {
+            ...baseGroove,
+            kick: Array.isArray(parsed.groovePattern.kick) ? parsed.groovePattern.kick.slice(0, 16) : [...baseGroove.kick],
+            snare: Array.isArray(parsed.groovePattern.snare) ? parsed.groovePattern.snare.slice(0, 16) : [...baseGroove.snare],
+            hat: Array.isArray(parsed.groovePattern.hat) ? parsed.groovePattern.hat.slice(0, 16) : [...baseGroove.hat],
+            openHat: Array.isArray(parsed.groovePattern.openHat) ? parsed.groovePattern.openHat.slice(0, 16) : [...baseGroove.openHat]
+          };
+        }
+        if (typeof parsed.volume === 'number') {
+          state.drums.volume = Math.max(0, Math.min(1, parsed.volume));
+        }
+        if (parsed.activeKitKey && DRUM_KITS[parsed.activeKitKey]) {
+          state.drums.kit = parsed.activeKitKey;
+        }
+        if (parsed.activeGrooveKey && DRUM_GROOVES[parsed.activeGrooveKey]) {
+          state.drums.groove = parsed.activeGrooveKey;
+        }
+      } catch (err) {
+        console.warn('Could not load saved default drumkit:', err);
+      }
+    }
+
+    function saveDefaultDrumKit() {
+      try {
+        const activeKitSpec = DRUM_KITS[state.drums.kit] || DRUM_KITS.default_808;
+        const activeGrooveSpec = DRUM_GROOVES[state.drums.groove] || DRUM_GROOVES.four_on_floor;
+
+        DRUM_KITS.default_808 = {
+          ...DRUM_KITS.default_808,
+          kick: { ...activeKitSpec.kick },
+          snare: { ...activeKitSpec.snare },
+          hat: { ...activeKitSpec.hat },
+          openHat: { ...activeKitSpec.openHat }
+        };
+
+        const grooveSnapshot = {
+          kick: activeGrooveSpec.kick.slice(0, 16),
+          snare: activeGrooveSpec.snare.slice(0, 16),
+          hat: activeGrooveSpec.hat.slice(0, 16),
+          openHat: activeGrooveSpec.openHat.slice(0, 16)
+        };
+
+        DRUM_GROOVES.four_on_floor = {
+          ...DRUM_GROOVES.four_on_floor,
+          ...grooveSnapshot
+        };
+
+        localStorage.setItem(DRUM_STORAGE_KEY, JSON.stringify({
+          kitSpec: DRUM_KITS.default_808,
+          groovePattern: grooveSnapshot,
+          volume: state.drums.volume,
+          activeKitKey: 'default_808',
+          activeGrooveKey: 'four_on_floor'
+        }));
+
+        state.drums.kit = 'default_808';
+        state.drums.groove = 'four_on_floor';
+        updateDrumsUI();
+        auditionDrumKit();
+        showStatus('Saved current kit & 1-bar pattern as Default Drumkit');
+      } catch (err) {
+        showStatus('Unable to save default drumkit in browser storage.');
+      }
+    }
+
     // =====================================================================
     // 2. APPLICATION STATE
     // =====================================================================
@@ -752,6 +1575,46 @@
       selectedGenre: 'Modal/Jazz',
       selectedChordIdx: 0,
       playingChordIdx: -1,
+      collapsed: {
+        'sec-progression': false,
+        'sec-drums': true,
+        'sec-chord-sets': false,
+        'sec-inspector': false,
+        'field-root-qual': false,
+        'field-extensions': false,
+        'field-voicing-inv': false,
+        'field-substitutions': false,
+        'sec-motions': false,
+        'field-motion-patterns': false,
+        'field-motion-clock': false,
+        'field-synth-routing': false,
+        'sec-explore-wheel': false,
+        'sec-explore-related': false,
+        'sec-arrange-lanes': false,
+        'sec-live-vis': false
+      },
+      fx: {
+        reverb: {
+          enabled: true,
+          preset: 'hall',
+          decay: 2.4,
+          damping: 4200,
+          mix: 0.28
+        },
+        compressor: {
+          enabled: true,
+          threshold: -18,
+          ratio: 4.0,
+          mix: 0.80
+        }
+      },
+      drums: {
+        enabled: false,
+        kit: 'default_808',
+        groove: 'four_on_floor',
+        volume: 0.75,
+        step16: 0
+      },
       motion: {
         preset: 'arp_up',
         rate: 2,
@@ -774,26 +1637,154 @@
         pad: { label: 'Base Pad / Bed', enabled: true, repeats: 1 }
       },
       progression: [
-        { root: 5, quality: 'min', ext: ['7', '9', '11'], inversion: 0, voicing: 'drop2', beats: 4 },
-        { root: 10, quality: 'maj', ext: ['7', '13'], inversion: 1, voicing: 'drop2', beats: 4 },
-        { root: 5, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 },
-        { root: 8, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
+        { root: 0, quality: 'min', ext: ['7', '9', '11'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: 5, quality: 'maj', ext: ['7', '13'], inversion: 1, voicing: 'drop2', beats: 4 },
+        { root: 0, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: 3, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
       ],
-      chordPathPcs: [3, 6, 10, 1, 5],
+      visualize: {
+        subTab: 'discover',
+        bubbleFilter: 'all',
+        shuffleSeed: 0,
+        branchMode: 'resolve',
+        branchChain: [],
+        modCategory: 'progression',
+        destRoot: 9,
+        destScale: 'major',
+        pathwayIdx: 0
+      },
+      chordPathPcs: [0, 3, 7, 10, 2],
       chordPathGeneration: 0,
-      heldFifthsNotes: {} // pitchClass -> { midi, stopFn } for sustained pad holds when stopped
+      heldFifthsNotes: {}
     };
 
     // =====================================================================
-    // 3. WEB AUDIO SYNTHESIS ENGINE
+    // 3. WEB AUDIO SYNTHESIS, REVERB IR, COMPRESSOR & DRUM ENGINE
     // =====================================================================
     const audioCtxHolder = {
       ctx: null,
-      masterGain: null,
+      preFxBus: null,
+      dryGain: null,
+      reverbSendGain: null,
+      reverbConvolver: null,
+      reverbFilter: null,
+      reverbWetGain: null,
+      compDryGain: null,
+      compWetGain: null,
+      compressorNode: null,
+      postCompBus: null,
       limiter: null,
+      masterGain: null,
       delaySend: null,
       initialized: false
     };
+
+    function createImpulseResponseBuffer(ctx, preset, decaySec, dampingHz) {
+      const safeDecay = Math.max(0.25, Math.min(8.0, Number(decaySec) || 2.0));
+      const length = Math.max(256, Math.floor(ctx.sampleRate * safeDecay));
+      const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+
+      let densityFactor = 1.0;
+      let earlyWeight = 0.25;
+      if (preset === 'room') {
+        densityFactor = 1.35;
+        earlyWeight = 0.4;
+      } else if (preset === 'hall') {
+        densityFactor = 1.0;
+        earlyWeight = 0.22;
+      } else if (preset === 'plate') {
+        densityFactor = 1.5;
+        earlyWeight = 0.12;
+      } else if (preset === 'cathedral') {
+        densityFactor = 0.85;
+        earlyWeight = 0.32;
+      }
+
+      const toneNorm = Math.max(0.05, Math.min(1, (Number(dampingHz) || 4200) / 9000));
+      const tailCurve = 1.4 + (1 - toneNorm) * 2.2;
+
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        let lpState = 0;
+        const alpha = Math.max(0.04, Math.min(0.95, 0.12 + toneNorm * 0.8));
+
+        for (let i = 0; i < length; i++) {
+          const t = i / length;
+          const env = Math.pow(1 - t, tailCurve);
+          const earlySpike = (i < ctx.sampleRate * 0.045 && (i % Math.max(17, Math.floor(110 / densityFactor)) === 0))
+            ? earlyWeight
+            : 0;
+          const white = (Math.random() * 2 - 1);
+          lpState = lpState + alpha * (white - lpState);
+          const shimmerBoost = preset === 'cathedral' && i > length * 0.15
+            ? Math.sin(i * 0.031 * (ch + 1)) * 0.12
+            : 0;
+          data[i] = ((lpState * 0.85 + white * 0.15 * toneNorm + shimmerBoost) * env + earlySpike * white) * 0.55;
+        }
+      }
+      return impulse;
+    }
+
+    function applyReverbParameters() {
+      if (!audioCtxHolder.initialized || !audioCtxHolder.ctx) return;
+      const ctx = audioCtxHolder.ctx;
+      const now = ctx.currentTime;
+      const rev = state.fx.reverb;
+
+      if (audioCtxHolder.reverbConvolver) {
+        audioCtxHolder.reverbConvolver.buffer = createImpulseResponseBuffer(
+          ctx,
+          rev.preset,
+          rev.decay,
+          rev.damping
+        );
+      }
+      if (audioCtxHolder.reverbFilter) {
+        audioCtxHolder.reverbFilter.frequency.setTargetAtTime(
+          Math.max(250, Math.min(14000, Number(rev.damping) || 4200)),
+          now,
+          0.02
+        );
+      }
+      const wetAmount = rev.enabled ? Math.max(0, Math.min(1, Number(rev.mix) || 0)) : 0;
+      if (audioCtxHolder.reverbWetGain) {
+        audioCtxHolder.reverbWetGain.gain.setTargetAtTime(wetAmount * 0.9, now, 0.025);
+      }
+      if (audioCtxHolder.reverbSendGain) {
+        audioCtxHolder.reverbSendGain.gain.setTargetAtTime(rev.enabled ? 0.85 : 0.0, now, 0.025);
+      }
+    }
+
+    function applyCompressorParameters() {
+      if (!audioCtxHolder.initialized || !audioCtxHolder.ctx) return;
+      const ctx = audioCtxHolder.ctx;
+      const now = ctx.currentTime;
+      const comp = state.fx.compressor;
+
+      if (audioCtxHolder.compressorNode) {
+        audioCtxHolder.compressorNode.threshold.setTargetAtTime(
+          Math.max(-60, Math.min(0, Number(comp.threshold) || -18)),
+          now,
+          0.02
+        );
+        audioCtxHolder.compressorNode.ratio.setTargetAtTime(
+          Math.max(1, Math.min(20, Number(comp.ratio) || 4)),
+          now,
+          0.02
+        );
+        audioCtxHolder.compressorNode.knee.setTargetAtTime(14, now, 0.02);
+        audioCtxHolder.compressorNode.attack.setTargetAtTime(0.008, now, 0.02);
+        audioCtxHolder.compressorNode.release.setTargetAtTime(0.16, now, 0.02);
+      }
+
+      const compMix = comp.enabled ? Math.max(0, Math.min(1, Number(comp.mix) || 0)) : 0;
+      if (audioCtxHolder.compWetGain) {
+        audioCtxHolder.compWetGain.gain.setTargetAtTime(compMix, now, 0.025);
+      }
+      if (audioCtxHolder.compDryGain) {
+        audioCtxHolder.compDryGain.gain.setTargetAtTime(1 - compMix, now, 0.025);
+      }
+    }
 
     function ensureAudioEngine() {
       if (audioCtxHolder.initialized) {
@@ -805,38 +1796,254 @@
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioContextClass();
 
-      // Dynamics compressor acts as an output safety limiter to prevent clipping under high gate/polyphony
-      const limiter = ctx.createDynamicsCompressor();
-      limiter.threshold.value = -9;
-      limiter.knee.value = 18;
-      limiter.ratio.value = 12;
-      limiter.attack.value = 0.004;
-      limiter.release.value = 0.14;
+      // Pre-FX mix bus receives synths, delay wet, and drums
+      const preFxBus = ctx.createGain();
+      preFxBus.gain.value = 1.0;
 
+      // Dry path
+      const dryGain = ctx.createGain();
+      dryGain.gain.value = 1.0;
+
+      // Convolution Reverb send & return
+      const reverbSendGain = ctx.createGain();
+      reverbSendGain.gain.value = state.fx.reverb.enabled ? 0.85 : 0.0;
+
+      const reverbConvolver = ctx.createConvolver();
+      reverbConvolver.buffer = createImpulseResponseBuffer(
+        ctx,
+        state.fx.reverb.preset,
+        state.fx.reverb.decay,
+        state.fx.reverb.damping
+      );
+
+      const reverbFilter = ctx.createBiquadFilter();
+      reverbFilter.type = 'lowpass';
+      reverbFilter.frequency.value = state.fx.reverb.damping;
+
+      const reverbWetGain = ctx.createGain();
+      reverbWetGain.gain.value = state.fx.reverb.enabled ? state.fx.reverb.mix * 0.9 : 0.0;
+
+      preFxBus.connect(dryGain);
+      preFxBus.connect(reverbSendGain);
+      reverbSendGain.connect(reverbConvolver);
+      reverbConvolver.connect(reverbFilter);
+      reverbFilter.connect(reverbWetGain);
+
+      // Parallel Bus Compressor stage (Dry + Compressed Wet)
+      const compDryGain = ctx.createGain();
+      const compWetGain = ctx.createGain();
+      const compressorNode = ctx.createDynamicsCompressor();
+      const postCompBus = ctx.createGain();
+
+      const initCompMix = state.fx.compressor.enabled ? state.fx.compressor.mix : 0;
+      compDryGain.gain.value = 1 - initCompMix;
+      compWetGain.gain.value = initCompMix;
+
+      compressorNode.threshold.value = state.fx.compressor.threshold;
+      compressorNode.ratio.value = state.fx.compressor.ratio;
+      compressorNode.knee.value = 14;
+      compressorNode.attack.value = 0.008;
+      compressorNode.release.value = 0.16;
+
+      dryGain.connect(compDryGain);
+      reverbWetGain.connect(compDryGain);
+
+      dryGain.connect(compressorNode);
+      reverbWetGain.connect(compressorNode);
+      compressorNode.connect(compWetGain);
+
+      compDryGain.connect(postCompBus);
+      compWetGain.connect(postCompBus);
+
+      // Master volume & safety limiter
       const masterGain = ctx.createGain();
       masterGain.gain.value = state.masterVolume * 0.72;
+
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.value = -7;
+      limiter.knee.value = 16;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.003;
+      limiter.release.value = 0.14;
 
       const delay = ctx.createDelay(1.0);
       delay.delayTime.value = 0.28;
       const feedback = ctx.createGain();
-      feedback.gain.value = 0.2;
-      const wetGain = ctx.createGain();
-      wetGain.gain.value = 0.16;
+      feedback.gain.value = 0.18;
+      const delayWetGain = ctx.createGain();
+      delayWetGain.gain.value = 0.14;
 
       delay.connect(feedback);
       feedback.connect(delay);
-      delay.connect(wetGain);
-      wetGain.connect(masterGain);
+      delay.connect(delayWetGain);
+      delayWetGain.connect(preFxBus);
 
+      postCompBus.connect(masterGain);
       masterGain.connect(limiter);
       limiter.connect(ctx.destination);
 
       audioCtxHolder.ctx = ctx;
-      audioCtxHolder.masterGain = masterGain;
+      audioCtxHolder.preFxBus = preFxBus;
+      audioCtxHolder.dryGain = dryGain;
+      audioCtxHolder.reverbSendGain = reverbSendGain;
+      audioCtxHolder.reverbConvolver = reverbConvolver;
+      audioCtxHolder.reverbFilter = reverbFilter;
+      audioCtxHolder.reverbWetGain = reverbWetGain;
+      audioCtxHolder.compDryGain = compDryGain;
+      audioCtxHolder.compWetGain = compWetGain;
+      audioCtxHolder.compressorNode = compressorNode;
+      audioCtxHolder.postCompBus = postCompBus;
       audioCtxHolder.limiter = limiter;
+      audioCtxHolder.masterGain = masterGain;
       audioCtxHolder.delaySend = delay;
       audioCtxHolder.initialized = true;
+
+      applyReverbParameters();
+      applyCompressorParameters();
       return ctx;
+    }
+
+    function createNoiseBuffer(ctx, durationSec = 0.4) {
+      const length = Math.max(128, Math.floor(ctx.sampleRate * durationSec));
+      const buf = ctx.createBuffer(1, length, ctx.sampleRate);
+      const out = buf.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        out[i] = Math.random() * 2 - 1;
+      }
+      return buf;
+    }
+
+    function playDrumHit(type, velocity = 0.85) {
+      try {
+        const ctx = ensureAudioEngine();
+        const now = ctx.currentTime;
+        const kit = DRUM_KITS[state.drums.kit] || DRUM_KITS.default_808;
+        const level = Math.max(0.01, Math.min(1, velocity * state.drums.volume));
+
+        if (type === 'kick') {
+          const k = kit.kick;
+          const osc = ctx.createOscillator();
+          const clickOsc = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = k.wave || 'sine';
+          osc.frequency.setValueAtTime(k.startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(k.midFreq, now + 0.14);
+          osc.frequency.exponentialRampToValueAtTime(k.endFreq, now + k.decay);
+
+          clickOsc.type = 'triangle';
+          clickOsc.frequency.setValueAtTime(k.clickFreq, now);
+          clickOsc.frequency.exponentialRampToValueAtTime(75, now + 0.035);
+
+          const clickGain = ctx.createGain();
+          clickGain.gain.setValueAtTime(0.28 * level, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+          const kickPeak = Math.min(0.95, 0.85 * level * (k.drive || 1));
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(kickPeak, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + k.decay + 0.02);
+
+          osc.connect(gain);
+          clickOsc.connect(clickGain);
+          clickGain.connect(gain);
+          gain.connect(audioCtxHolder.preFxBus);
+
+          osc.start(now);
+          clickOsc.start(now);
+          osc.stop(now + k.decay + 0.04);
+          clickOsc.stop(now + 0.045);
+        } else if (type === 'snare') {
+          const s = kit.snare;
+          const noise = ctx.createBufferSource();
+          noise.buffer = createNoiseBuffer(ctx, s.noiseDecay + 0.04);
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'bandpass';
+          hp.frequency.setValueAtTime(s.bandFreq, now);
+          hp.Q.setValueAtTime(s.q, now);
+
+          const noiseEnv = ctx.createGain();
+          noiseEnv.gain.setValueAtTime(0.55 * level, now);
+          noiseEnv.gain.exponentialRampToValueAtTime(0.001, now + s.noiseDecay);
+
+          const bodyOsc = ctx.createOscillator();
+          bodyOsc.type = 'triangle';
+          bodyOsc.frequency.setValueAtTime(s.bodyStart, now);
+          bodyOsc.frequency.exponentialRampToValueAtTime(s.bodyEnd, now + s.bodyDecay);
+
+          const bodyEnv = ctx.createGain();
+          bodyEnv.gain.setValueAtTime(0.42 * level, now);
+          bodyEnv.gain.exponentialRampToValueAtTime(0.001, now + s.bodyDecay);
+
+          noise.connect(hp);
+          hp.connect(noiseEnv);
+          noiseEnv.connect(audioCtxHolder.preFxBus);
+
+          bodyOsc.connect(bodyEnv);
+          bodyEnv.connect(audioCtxHolder.preFxBus);
+
+          noise.start(now);
+          bodyOsc.start(now);
+          noise.stop(now + s.noiseDecay + 0.02);
+          bodyOsc.stop(now + s.bodyDecay + 0.02);
+        } else if (type === 'hat') {
+          const h = kit.hat;
+          const noise = ctx.createBufferSource();
+          noise.buffer = createNoiseBuffer(ctx, h.decay + 0.03);
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(h.hpFreq, now);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(h.gain * level, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + h.decay);
+
+          noise.connect(hp);
+          hp.connect(env);
+          env.connect(audioCtxHolder.preFxBus);
+          noise.start(now);
+          noise.stop(now + h.decay + 0.015);
+        } else if (type === 'openHat') {
+          const oh = kit.openHat;
+          const noise = ctx.createBufferSource();
+          noise.buffer = createNoiseBuffer(ctx, oh.decay + 0.04);
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.setValueAtTime(oh.hpFreq, now);
+
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(oh.gain * level, now);
+          env.gain.exponentialRampToValueAtTime(0.001, now + oh.decay);
+
+          noise.connect(hp);
+          hp.connect(env);
+          env.connect(audioCtxHolder.preFxBus);
+          noise.start(now);
+          noise.stop(now + oh.decay + 0.02);
+        }
+      } catch (err) {
+        console.warn('Drum hit error:', err);
+      }
+    }
+
+    function triggerDrumStep16(step16Idx) {
+      if (!state.drums.enabled) return;
+      const groove = DRUM_GROOVES[state.drums.groove] || DRUM_GROOVES.four_on_floor;
+      const idx = ((step16Idx % 16) + 16) % 16;
+
+      if (groove.kick[idx]) playDrumHit('kick', idx % 8 === 0 ? 0.92 : 0.78);
+      if (groove.snare[idx]) playDrumHit('snare', idx === 4 || idx === 12 ? 0.9 : 0.68);
+      if (groove.hat[idx]) playDrumHit('hat', idx % 2 === 0 ? 0.68 : 0.46);
+      if (groove.openHat[idx]) playDrumHit('openHat', 0.62);
+
+      highlightDrumStep(idx);
+    }
+
+    function auditionDrumKit() {
+      playDrumHit('kick', 0.9);
+      setTimeout(() => playDrumHit('hat', 0.75), 110);
+      setTimeout(() => playDrumHit('snare', 0.88), 220);
+      setTimeout(() => playDrumHit('openHat', 0.7), 330);
     }
 
     function midiToFreq(midi) {
@@ -846,7 +2053,6 @@
     function getGateDurationMultiplier(gatePct) {
       const clamped = Math.max(0, Math.min(100, Number(gatePct) || 0));
       if (clamped <= 0) return 0.08;
-      // Smooth balanced curve: short staccato at low gate, natural ~1.0x around 75%, hanging sustain near 100%
       const norm = clamped / 100;
       const curved = Math.pow(norm, 1.35) * 1.45;
       return Math.max(0.08, Math.min(1.65, curved));
@@ -1003,7 +2209,7 @@
         osc1.connect(filter);
         osc2.connect(filter);
         filter.connect(env);
-        env.connect(audioCtxHolder.masterGain);
+        env.connect(audioCtxHolder.preFxBus);
         env.connect(audioCtxHolder.delaySend);
 
         osc1.start(start);
@@ -1020,7 +2226,6 @@
       }
     }
 
-    // Starts a sustained soft pad voice for held Circle-of-Fifths note clicks when stopped
     function startHeldPadNote(midi) {
       try {
         const ctx = ensureAudioEngine();
@@ -1048,7 +2253,7 @@
         osc1.connect(filter);
         osc2.connect(filter);
         filter.connect(env);
-        env.connect(audioCtxHolder.masterGain);
+        env.connect(audioCtxHolder.preFxBus);
         env.connect(audioCtxHolder.delaySend);
 
         osc1.start(now);
@@ -1402,14 +2607,33 @@
     }
 
     // =====================================================================
-    // 5. TRANSPORT STEP SEQUENCER & MOTION / ARRANGEMENT PLAYBACK
+    // 5. TRANSPORT STEP SEQUENCER & MOTION / DRUM / ARRANGEMENT PLAYBACK
     // =====================================================================
     const transportTimer = {
       intervalId: null,
       stepIndex: 0,
       lastStepTimeMs: 0,
-      expectedStepDurationMs: 250
+      expectedStepDurationMs: 250,
+      lastTriggeredSixteenthKey: null
     };
+
+    function computeCurrentMusicalSixteenthStep() {
+      const rate = Math.max(1, Number(state.motion.rate) || 2);
+      const totalSixteenths = Math.floor(transportTimer.stepIndex * (4 / rate));
+      return ((totalSixteenths % 16) + 16) % 16;
+    }
+
+    function syncDrumsToCurrentTransportGrid() {
+      const current16 = computeCurrentMusicalSixteenthStep();
+      state.drums.step16 = current16;
+      if (state.isPlaying && state.drums.enabled) {
+        const key = `${transportTimer.stepIndex}:${current16}`;
+        if (transportTimer.lastTriggeredSixteenthKey !== key) {
+          transportTimer.lastTriggeredSixteenthKey = key;
+          triggerDrumStep16(current16);
+        }
+      }
+    }
 
     function getPatternNoteIndex(patternId, stepIdx, notesLen) {
       const len = Math.max(1, notesLen);
@@ -1461,7 +2685,6 @@
 
       const beatSec = 60 / Math.max(40, state.bpm);
       const stepSec = beatSec / rate;
-      // Balanced 0-100% gate scaling so notes tighten smoothly near 0% and hang smoothly near 100%
       const gatePct = Math.max(0, Math.min(100, Number(state.motion.gate) ?? 75));
       const gateRatio = getGateDurationMultiplier(gatePct);
       const gateSec = Math.max(0.03, stepSec * gateRatio);
@@ -1469,9 +2692,44 @@
       const notes = expandNotesWithOctaves(baseChordNotes, state.motion.octaves);
       updateLiveChordDisplay(chord, notes);
 
-      // Hold the chord's connecting lines for the full chord, then fade in on the next chord
       if (isNewChord && notes.length > 0) {
         setChordPathNotes(notes, true);
+      }
+
+      // Align 16th-note drum grid (1 bar = 16 steps) strictly to the active transport step
+      if (state.drums.enabled) {
+        const rateFloat = Math.max(1, Number(state.motion.rate) || 2);
+        const sixteenthsPerStep = 4 / rateFloat;
+        const stepStartSixteenth = Math.floor(transportTimer.stepIndex * sixteenthsPerStep);
+        const nextStepStartSixteenth = Math.floor((transportTimer.stepIndex + 1) * sixteenthsPerStep);
+        const countInStep = Math.max(1, nextStepStartSixteenth - stepStartSixteenth);
+
+        for (let s = 0; s < countInStep; s++) {
+          const absSixteenth = stepStartSixteenth + s;
+          const wrapped16 = ((absSixteenth % 16) + 16) % 16;
+          const subDelayMs = s * ((stepSec / countInStep) * 1000);
+          const triggerKey = `${transportTimer.stepIndex}:${absSixteenth}`;
+
+          if (subDelayMs <= 4) {
+            if (transportTimer.lastTriggeredSixteenthKey !== triggerKey) {
+              transportTimer.lastTriggeredSixteenthKey = triggerKey;
+              state.drums.step16 = wrapped16;
+              triggerDrumStep16(wrapped16);
+            }
+          } else {
+            setTimeout(() => {
+              if (
+                state.isPlaying &&
+                state.drums.enabled &&
+                transportTimer.lastTriggeredSixteenthKey !== triggerKey
+              ) {
+                transportTimer.lastTriggeredSixteenthKey = triggerKey;
+                state.drums.step16 = wrapped16;
+                triggerDrumStep16(wrapped16);
+              }
+            }, subDelayMs);
+          }
+        }
       }
 
       const isArrangeMode = state.activeTab === 'arrange';
@@ -1484,7 +2742,6 @@
       const bassFifth = bassRoot + 7;
 
       if (chordsLaneOn && notes.length > 0) {
-        // Always fire on chord downbeats (stepInChord === 0) so chords 3, 4+ never drop out
         const shouldTrigger = isNewChord || ((Math.random() * 100) <= state.motion.density);
         if (shouldTrigger) {
           if (state.motion.preset === 'block') {
@@ -1548,7 +2805,6 @@
 
       transportTimer.stepIndex++;
 
-      // Keep step cadence steady around a constant step grid so late chords do not drift or clip
       const nextRate = Math.max(1, Number(state.motion.rate) || 2);
       const nextStepMs = Math.max(50, (60 / Math.max(40, state.bpm) / nextRate) * 1000);
       if (transportTimer.lastStepTimeMs > 0 && Math.abs(nextStepMs - transportTimer.expectedStepDurationMs) > 2) {
@@ -1564,6 +2820,8 @@
       ensureAudioEngine();
       clearInterval(transportTimer.intervalId);
       state.isPlaying = true;
+      transportTimer.lastTriggeredSixteenthKey = null;
+      state.drums.step16 = computeCurrentMusicalSixteenthStep();
       updatePlayButtonUI();
 
       const rate = Math.max(1, Number(state.motion.rate) || 2);
@@ -1580,6 +2838,8 @@
       transportTimer.intervalId = null;
       transportTimer.stepIndex = 0;
       transportTimer.lastStepTimeMs = 0;
+      transportTimer.lastTriggeredSixteenthKey = null;
+      state.drums.step16 = 0;
       state.isPlaying = false;
       state.playingChordIdx = -1;
       updatePlayButtonUI();
@@ -1595,8 +2855,191 @@
     }
 
     // =====================================================================
-    // 6. STANDARD MIDI FILE (.MID) EXPORTER
+    // 9. COLLAPSIBLES, POPOVERS (REVERB, COMP) & 16-BAR DRUM SEQUENCER
     // =====================================================================
+    function applyCollapsibleState(id) {
+      const isCollapsed = Boolean(state.collapsed[id]);
+      const bodyEl = document.getElementById(`body-${id}`);
+      const arrowEl = document.getElementById(`arrow-${id}`);
+      if (bodyEl) {
+        bodyEl.classList.toggle('hidden', isCollapsed);
+      }
+      if (arrowEl) {
+        arrowEl.textContent = isCollapsed ? '▸' : '▾';
+      }
+    }
+
+    function toggleCollapsible(id) {
+      state.collapsed[id] = !state.collapsed[id];
+      applyCollapsibleState(id);
+    }
+
+    function toggleDrumDrawer() {
+      toggleCollapsible('sec-drums');
+      if (!state.collapsed['sec-drums']) {
+        updateDrumsUI();
+      }
+    }
+
+    function syncAllCollapsibles() {
+      Object.keys(state.collapsed).forEach(applyCollapsibleState);
+    }
+
+    let openPopoverName = null;
+
+    function closeAllFxPopovers() {
+      openPopoverName = null;
+      ['reverb', 'comp'].forEach(name => {
+        const pop = document.getElementById(`popover-${name}`);
+        const btn = document.getElementById(`btn-${name}-menu`);
+        if (pop) pop.classList.add('hidden');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    function toggleFxPopover(name) {
+      const targetPop = document.getElementById(`popover-${name}`);
+      const targetBtn = document.getElementById(`btn-${name}-menu`);
+      if (!targetPop) return;
+
+      const isAlreadyOpen = !targetPop.classList.contains('hidden');
+      closeAllFxPopovers();
+
+      if (!isAlreadyOpen) {
+        openPopoverName = name;
+        targetPop.classList.remove('hidden');
+        if (targetBtn) targetBtn.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!openPopoverName) return;
+      const targetEl = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (!targetEl) return;
+      const rootEl = targetEl.closest('[data-popover-root]');
+      if (!rootEl) {
+        closeAllFxPopovers();
+      }
+    });
+
+    function updateReverbUI() {
+      const rev = state.fx.reverb;
+      const powerBtn = document.getElementById('btn-reverb-power');
+      const dot = document.getElementById('reverb-status-dot');
+      const badge = document.getElementById('reverb-preset-badge');
+      const presetSel = document.getElementById('reverb-preset');
+      const decaySlider = document.getElementById('reverb-decay');
+      const dampSlider = document.getElementById('reverb-damp');
+      const mixSlider = document.getElementById('reverb-mix');
+
+      if (powerBtn) {
+        powerBtn.textContent = rev.enabled ? 'ON' : 'OFF';
+        powerBtn.className = rev.enabled
+          ? 'px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-purple-500 text-zinc-950 border-purple-400'
+          : 'px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-studio-950 text-zinc-400 border-purple-900/50';
+      }
+      if (dot) {
+        dot.className = `w-1.5 h-1.5 rounded-full ${rev.enabled ? 'bg-purple-400' : 'bg-zinc-600'}`;
+      }
+      const presetLabels = {
+        room: 'Room',
+        hall: 'Hall',
+        plate: 'Plate',
+        cathedral: 'Cath.'
+      };
+      if (badge) {
+        badge.textContent = presetLabels[rev.preset] || 'Hall';
+      }
+      if (presetSel) presetSel.value = rev.preset;
+      if (decaySlider) decaySlider.value = String(rev.decay);
+      if (dampSlider) dampSlider.value = String(rev.damping);
+      if (mixSlider) mixSlider.value = String(Math.round((rev.mix || 0) * 100));
+
+      const decayVal = document.getElementById('reverb-decay-val');
+      const dampVal = document.getElementById('reverb-damp-val');
+      const mixVal = document.getElementById('reverb-mix-val');
+      if (decayVal) decayVal.textContent = `${Number(rev.decay).toFixed(1)}s`;
+      if (dampVal) dampVal.textContent = `${Math.round(Number(rev.damping))}Hz`;
+      if (mixVal) mixVal.textContent = `${Math.round((rev.mix || 0) * 100)}%`;
+    }
+
+    function toggleReverbEnabled() {
+      ensureAudioEngine();
+      state.fx.reverb.enabled = !state.fx.reverb.enabled;
+      applyReverbParameters();
+      updateReverbUI();
+      showStatus(`Reverb ${state.fx.reverb.enabled ? 'enabled' : 'bypassed'}`);
+    }
+
+    function updateReverbConfig() {
+      ensureAudioEngine();
+      const rev = state.fx.reverb;
+      const presetSel = document.getElementById('reverb-preset');
+      const decaySlider = document.getElementById('reverb-decay');
+      const dampSlider = document.getElementById('reverb-damp');
+      const mixSlider = document.getElementById('reverb-mix');
+
+      if (presetSel) rev.preset = presetSel.value;
+      if (decaySlider) rev.decay = Math.max(0.25, Math.min(8.0, Number(decaySlider.value) || 2.4));
+      if (dampSlider) rev.damping = Math.max(250, Math.min(14000, Number(dampSlider.value) || 4200));
+      if (mixSlider) rev.mix = Math.max(0, Math.min(1, (Number(mixSlider.value) || 0) / 100));
+
+      applyReverbParameters();
+      updateReverbUI();
+    }
+
+    function updateCompUI() {
+      const comp = state.fx.compressor;
+      const powerBtn = document.getElementById('btn-comp-power');
+      const dot = document.getElementById('comp-status-dot');
+      const threshSlider = document.getElementById('comp-thresh');
+      const ratioSlider = document.getElementById('comp-ratio');
+      const mixSlider = document.getElementById('comp-mix');
+
+      if (powerBtn) {
+        powerBtn.textContent = comp.enabled ? 'ON' : 'OFF';
+        powerBtn.className = comp.enabled
+          ? 'px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-purple-500 text-zinc-950 border-purple-400'
+          : 'px-2.5 py-0.5 rounded text-[11px] font-mono font-semibold border transition bg-studio-950 text-zinc-400 border-purple-900/50';
+      }
+      if (dot) {
+        dot.className = `w-1.5 h-1.5 rounded-full ${comp.enabled ? 'bg-purple-400' : 'bg-zinc-600'}`;
+      }
+      if (threshSlider) threshSlider.value = String(comp.threshold);
+      if (ratioSlider) ratioSlider.value = String(comp.ratio);
+      if (mixSlider) mixSlider.value = String(Math.round((comp.mix || 0) * 100));
+
+      const threshVal = document.getElementById('comp-thresh-val');
+      const ratioVal = document.getElementById('comp-ratio-val');
+      const mixVal = document.getElementById('comp-mix-val');
+      if (threshVal) threshVal.textContent = `${Math.round(Number(comp.threshold))}dB`;
+      if (ratioVal) ratioVal.textContent = `${Number(comp.ratio).toFixed(1)}:1`;
+      if (mixVal) mixVal.textContent = `${Math.round((comp.mix || 0) * 100)}%`;
+    }
+
+    function toggleCompEnabled() {
+      ensureAudioEngine();
+      state.fx.compressor.enabled = !state.fx.compressor.enabled;
+      applyCompressorParameters();
+      updateCompUI();
+      showStatus(`Compressor ${state.fx.compressor.enabled ? 'enabled' : 'bypassed'}`);
+    }
+
+    function updateCompConfig() {
+      ensureAudioEngine();
+      const comp = state.fx.compressor;
+      const threshSlider = document.getElementById('comp-thresh');
+      const ratioSlider = document.getElementById('comp-ratio');
+      const mixSlider = document.getElementById('comp-mix');
+
+      if (threshSlider) comp.threshold = Math.max(-60, Math.min(0, Number(threshSlider.value) || -18));
+      if (ratioSlider) comp.ratio = Math.max(1, Math.min(20, Number(ratioSlider.value) || 4));
+      if (mixSlider) comp.mix = Math.max(0, Math.min(1, (Number(mixSlider.value) || 0) / 100));
+
+      applyCompressorParameters();
+      updateCompUI();
+    }
+
     function encodeVarLen(value) {
       let buffer = value & 0x7f;
       while ((value >>= 7) > 0) {
@@ -1664,7 +3107,7 @@
         const a = document.createElement('a');
         const rootName = NOTE_NAMES[state.rootNote].replace('#', 's');
         a.href = url;
-        a.download = `Scaler3_${rootName}_${state.scaleKey}_${state.bpm}bpm.mid`;
+        a.download = `Harmoniq_${rootName}_${state.scaleKey}_${state.bpm}bpm.mid`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1675,9 +3118,6 @@
       }
     }
 
-    // =====================================================================
-    // 7. WEB MIDI + QWERTY KEYBOARD + ON-SCREEN PIANO
-    // =====================================================================
     function initWebMIDI(showFeedback = false) {
       if (!navigator.requestMIDIAccess) {
         updateMidiBadge(false, 'No WebMIDI');
@@ -1813,10 +3253,7 @@
       showStatus('Cleared active note highlights.');
     }
 
-    // =====================================================================
-    // 8. CIRCLE OF FIFTHS (F AT BOTTOM, LINES HOLD UNTIL NEXT CHORD FADES IN)
-    // =====================================================================
-    const FIFTHS_ORDER = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]; // C..F
+    const FIFTHS_ORDER = [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5];
 
     function setChordPathNotes(midiNotes, replaceAll = true) {
       const pcs = (midiNotes || []).map(m => ((m % 12) + 12) % 12);
@@ -1833,7 +3270,7 @@
     function getFifthsAngleDeg(pc) {
       const idx = FIFTHS_ORDER.indexOf(pc);
       if (idx === -1) return 0;
-      const cIndex = FIFTHS_ORDER.indexOf(0); // C = index 0 at the top (0°)
+      const cIndex = FIFTHS_ORDER.indexOf(0);
       const cwSteps = (idx - cIndex + 12) % 12;
       return (cwSteps * 30) % 360;
     }
@@ -1935,7 +3372,6 @@
           }
         };
 
-        // Generous hit target so clicking each note is easy on mouse and touch
         const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
         hitArea.setAttribute('cx', pos.x);
         hitArea.setAttribute('cy', pos.y);
@@ -2149,9 +3585,146 @@
       }
     }
 
-    // =====================================================================
-    // 9. UI RENDERING & STATE CONTROLS
-    // =====================================================================
+    function clearCurrentDrumBar() {
+      const groove = DRUM_GROOVES[state.drums.groove] || DRUM_GROOVES.four_on_floor;
+      ['kick', 'snare', 'hat', 'openHat'].forEach(track => {
+        for (let s = 0; s < 16; s++) {
+          groove[track][s] = 0;
+        }
+      });
+      renderDrumPatternGrid();
+      showStatus('Cleared drum pattern');
+    }
+
+    function renderDrumPatternGrid() {
+      const wrap = document.getElementById('drum-pattern-grid');
+      if (!wrap) return;
+      const groove = DRUM_GROOVES[state.drums.groove] || DRUM_GROOVES.four_on_floor;
+
+      const rows = [
+        { key: 'kick', label: 'KICK', hits: groove.kick, hitClass: 'bg-purple-500 text-zinc-950' },
+        { key: 'snare', label: 'SNR', hits: groove.snare, hitClass: 'bg-fuchsia-400 text-zinc-950' },
+        { key: 'hat', label: 'HAT', hits: groove.hat, hitClass: 'bg-purple-300 text-zinc-950' },
+        { key: 'openHat', label: 'O-HAT', hits: groove.openHat, hitClass: 'bg-violet-300 text-zinc-950' }
+      ];
+
+      wrap.innerHTML = '';
+      rows.forEach(r => {
+        const line = document.createElement('div');
+        line.className = 'flex items-center gap-1.5';
+        const lbl = document.createElement('button');
+        lbl.type = 'button';
+        lbl.className = 'w-11 text-left text-[10px] font-mono text-zinc-400 hover:text-purple-200 shrink-0';
+        lbl.textContent = r.label;
+        lbl.onclick = () => playDrumHit(r.key, 0.85);
+        line.appendChild(lbl);
+
+        const cells = document.createElement('div');
+        cells.className = 'flex-1 grid gap-1';
+        cells.style.gridTemplateColumns = 'repeat(16, minmax(0, 1fr))';
+
+        for (let idx = 0; idx < 16; idx++) {
+          const active = Boolean(r.hits[idx]);
+          const cell = document.createElement('button');
+          cell.type = 'button';
+          cell.dataset.drumStep = String(idx);
+          cell.className = `drum-step-cell h-5 rounded text-[9px] font-mono transition ${
+            active
+              ? r.hitClass
+              : (idx % 4 === 0 ? 'bg-studio-850 text-zinc-500' : 'bg-studio-900 text-zinc-600')
+          }`;
+          cell.textContent = String(idx + 1);
+          cell.onclick = () => {
+            r.hits[idx] = active ? 0 : 1;
+            if (r.hits[idx]) playDrumHit(r.key, 0.8);
+            renderDrumPatternGrid();
+          };
+          cells.appendChild(cell);
+        }
+
+        line.appendChild(cells);
+        wrap.appendChild(line);
+      });
+    }
+
+    function highlightDrumStep(step16Idx) {
+      const idx = ((step16Idx % 16) + 16) % 16;
+      document.querySelectorAll('.drum-step-cell').forEach(el => {
+        const isCur = Number(el.dataset.drumStep) === idx;
+        el.classList.toggle('ring-1', isCur);
+        el.classList.toggle('ring-white', isCur);
+      });
+    }
+
+    function updateDrumsUI() {
+      const powerBtn = document.getElementById('btn-drums-power');
+      const dot = document.getElementById('drums-status-dot');
+      const badge = document.getElementById('drums-groove-badge');
+      const kitSel = document.getElementById('drum-kit-select');
+      const grooveSel = document.getElementById('drum-groove-select');
+      const volSlider = document.getElementById('drum-volume');
+      const volVal = document.getElementById('drum-vol-val');
+
+      const kit = DRUM_KITS[state.drums.kit] || DRUM_KITS.default_808;
+      const groove = DRUM_GROOVES[state.drums.groove] || DRUM_GROOVES.four_on_floor;
+
+      if (powerBtn) {
+        powerBtn.textContent = state.drums.enabled ? 'ON' : 'OFF';
+        powerBtn.className = state.drums.enabled
+          ? 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold border transition bg-purple-500 text-zinc-950 border-purple-400'
+          : 'px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold border transition bg-studio-950 text-zinc-400 border-purple-900/50';
+      }
+      if (dot) {
+        dot.className = `w-1.5 h-1.5 rounded-full ${state.drums.enabled ? 'bg-emerald-400' : 'bg-zinc-500'}`;
+      }
+      if (badge) {
+        badge.textContent = `${kit.label} · ${groove.label}`;
+      }
+      if (kitSel) kitSel.value = state.drums.kit;
+      if (grooveSel) grooveSel.value = state.drums.groove;
+      if (volSlider) volSlider.value = String(Math.round(state.drums.volume * 100));
+      if (volVal) volVal.textContent = `${Math.round(state.drums.volume * 100)}%`;
+
+      renderDrumPatternGrid();
+    }
+
+    function updateDrumKit(kitKey) {
+      if (!DRUM_KITS[kitKey]) return;
+      state.drums.kit = kitKey;
+      updateDrumsUI();
+      auditionDrumKit();
+      showStatus(`Drumkit: ${DRUM_KITS[kitKey].name}`);
+    }
+
+    function toggleDrumsEnabled() {
+      ensureAudioEngine();
+      state.drums.enabled = !state.drums.enabled;
+      if (!state.isPlaying) {
+        startPlayback();
+      } else if (state.drums.enabled) {
+        syncDrumsToCurrentTransportGrid();
+      } else {
+        transportTimer.lastTriggeredSixteenthKey = null;
+      }
+      updateDrumsUI();
+      showStatus(`Drum Machine ${state.drums.enabled ? 'enabled' : 'muted'}`);
+    }
+
+    function updateDrumGroove(grooveKey) {
+      if (!DRUM_GROOVES[grooveKey]) return;
+      state.drums.groove = grooveKey;
+      state.drums.step16 = computeCurrentMusicalSixteenthStep();
+      transportTimer.lastTriggeredSixteenthKey = null;
+      updateDrumsUI();
+      showStatus(`Drum rhythm: ${DRUM_GROOVES[grooveKey].name}`);
+    }
+
+    function updateDrumVolume(val) {
+      state.drums.volume = Math.max(0, Math.min(1, (Number(val) || 0) / 100));
+      const volVal = document.getElementById('drum-vol-val');
+      if (volVal) volVal.textContent = `${Math.round(state.drums.volume * 100)}%`;
+    }
+
     function setActiveTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll('.workflow-view').forEach(v => v.classList.add('hidden'));
@@ -2168,8 +3741,1003 @@
       if (tabName === 'explore') {
         renderFifthsWheel();
         renderHarmonicNeighborhood();
+      } else if (tabName === 'visualize') {
+        renderVisualizeView();
       } else if (tabName === 'arrange') {
         renderArrangementLanes();
+      }
+    }
+
+    // =====================================================================
+    // 9B. VISUALIZE PAGE (BUBBLE CLOUD & MODULATION PATHWAY)
+    // =====================================================================
+    const ROMAN_NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
+
+    function formatRomanDegree(degreeIdx, quality) {
+      const base = ROMAN_NUMERALS[degreeIdx % 7] || 'I';
+      if (quality === 'min') return base.toLowerCase();
+      if (quality === 'dim') return `${base.toLowerCase()}°`;
+      if (quality === 'aug') return `${base}+`;
+      return base;
+    }
+
+    function setVisualizeSubTab(subTab) {
+      state.visualize.subTab = subTab;
+      const discPanel = document.getElementById('vis-panel-discover');
+      const branchPanel = document.getElementById('vis-panel-branching');
+      const modPanel = document.getElementById('vis-panel-modulation');
+      const discBtn = document.getElementById('vis-subtab-discover');
+      const branchBtn = document.getElementById('vis-subtab-branching');
+      const modBtn = document.getElementById('vis-subtab-modulation');
+
+      if (discPanel) discPanel.classList.toggle('hidden', subTab !== 'discover');
+      if (branchPanel) branchPanel.classList.toggle('hidden', subTab !== 'branching');
+      if (modPanel) modPanel.classList.toggle('hidden', subTab !== 'modulation');
+
+      if (discBtn) {
+        discBtn.className = subTab === 'discover'
+          ? 'px-3 py-1 rounded-md text-xs font-medium transition bg-purple-500 text-zinc-950'
+          : 'px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200';
+      }
+      if (branchBtn) {
+        branchBtn.className = subTab === 'branching'
+          ? 'px-3 py-1 rounded-md text-xs font-medium transition bg-purple-500 text-zinc-950'
+          : 'px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200';
+      }
+      if (modBtn) {
+        modBtn.className = subTab === 'modulation'
+          ? 'px-3 py-1 rounded-md text-xs font-medium transition bg-purple-500 text-zinc-950'
+          : 'px-3 py-1 rounded-md text-xs font-medium transition text-zinc-400 hover:text-purple-200';
+      }
+      renderVisualizeView();
+    }
+
+    // =====================================================================
+    // 9C. BRANCHING RESOLUTION BUBBLES (RESOLVE vs WAIT TO RESOLVE)
+    // =====================================================================
+    function getTonicChordForKey(rootPc = state.rootNote, scaleKey = state.scaleKey) {
+      const sObj = SCALES[scaleKey] || SCALES.major;
+      const q0 = sObj.qualities[0] || 'maj';
+      return {
+        root: ((rootPc % 12) + 12) % 12,
+        quality: q0,
+        ext: ['7', '9'],
+        inversion: 0,
+        voicing: 'drop2',
+        beats: 4
+      };
+    }
+
+    function chordSignature(chord) {
+      if (!chord) return '';
+      const r = ((chord.root % 12) + 12) % 12;
+      const q = chord.quality || 'maj';
+      const exts = Array.isArray(chord.ext) ? [...chord.ext].sort().join(',') : '';
+      return `${r}:${q}:${exts}`;
+    }
+
+    function isChordInCurrentScale(chord, rootPc = state.rootNote, scaleKey = state.scaleKey) {
+      const sObj = SCALES[scaleKey] || SCALES.major;
+      const scalePcs = new Set(sObj.intervals.map(iv => (((rootPc + iv) % 12) + 12) % 12));
+      const notes = realizeChordNotes(chord, 60);
+      if (notes.length === 0) return true;
+      const outOfScaleCount = notes.filter(m => !scalePcs.has(((m % 12) + 12) % 12)).length;
+      return outOfScaleCount <= 1;
+    }
+
+    function inferKeyFromChordAndContext(chord, fallbackRoot = state.rootNote, fallbackScale = state.scaleKey) {
+      const r = ((chord?.root ?? fallbackRoot) % 12 + 12) % 12;
+      const q = chord?.quality || 'maj';
+      if (isChordInCurrentScale(chord, fallbackRoot, fallbackScale)) {
+        return { root: fallbackRoot, scale: fallbackScale, modulated: false };
+      }
+
+      // Check if chord fits cleanly as I or IV or V in a related key
+      const candidateKeys = [
+        { root: r, scale: q === 'min' ? 'dorian' : 'major' },
+        { root: (r + 5) % 12, scale: 'major' },
+        { root: (r + 7) % 12, scale: 'major' },
+        { root: (r + 3) % 12, scale: 'major' }
+      ];
+      for (const cand of candidateKeys) {
+        if (isChordInCurrentScale(chord, cand.root, cand.scale)) {
+          return {
+            root: cand.root,
+            scale: cand.scale,
+            modulated: cand.root !== fallbackRoot || cand.scale !== fallbackScale
+          };
+        }
+      }
+
+      return {
+        root: r,
+        scale: q === 'min' ? 'dorian' : 'major',
+        modulated: r !== fallbackRoot
+      };
+    }
+
+    function applyKeyIfChordDemands(chord, announce = true) {
+      const inferred = inferKeyFromChordAndContext(chord, state.rootNote, state.scaleKey);
+      if (inferred.modulated) {
+        state.rootNote = inferred.root;
+        state.scaleKey = inferred.scale;
+        const rSel = document.getElementById('select-root');
+        const sSel = document.getElementById('select-scale');
+        if (rSel) rSel.value = String(state.rootNote);
+        if (sSel) sSel.value = String(state.scaleKey);
+        if (announce) {
+          showStatus(`Modulated key to ${NOTE_NAMES[state.rootNote]} ${(SCALES[state.scaleKey]?.name || '').split(' ')[0]}`);
+        }
+      }
+      return inferred;
+    }
+
+    function ensureBranchChain() {
+      if (!Array.isArray(state.visualize.branchChain) || state.visualize.branchChain.length === 0) {
+        const startChord = state.progression[state.selectedChordIdx] || getTonicChordForKey();
+        state.visualize.branchChain = [{ ...startChord, ext: [...(startChord.ext || [])] }];
+      }
+      return state.visualize.branchChain;
+    }
+
+    function setBranchResolutionMode(mode) {
+      state.visualize.branchMode = mode;
+      const styles = {
+        resolve: {
+          active: 'px-3 py-1 rounded-full text-xs font-medium bg-emerald-400 text-zinc-950 transition',
+          idle: 'px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-emerald-400 transition'
+        },
+        wait: {
+          active: 'px-3 py-1 rounded-full text-xs font-medium bg-amber-400 text-zinc-950 transition',
+          idle: 'px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-amber-400 transition'
+        },
+        deceptive: {
+          active: 'px-3 py-1 rounded-full text-xs font-medium bg-fuchsia-400 text-zinc-950 transition',
+          idle: 'px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-fuchsia-400 transition'
+        }
+      };
+      ['resolve', 'wait', 'deceptive'].forEach(k => {
+        const btn = document.getElementById(`vis-branch-mode-${k}`);
+        if (!btn) return;
+        btn.className = k === mode ? styles[k].active : styles[k].idle;
+      });
+      renderVisualizeBranchTree();
+    }
+
+    function computeDynamicBranchOptions(fromChord, mode, excludedSignatures = new Set()) {
+      const r = state.rootNote;
+      const curRoot = ((fromChord?.root ?? r) % 12 + 12) % 12;
+      const domRoot = (r + 7) % 12;
+      const predRoot = (r + 5) % 12;
+      const twoRoot = (r + 2) % 12;
+      const threeRoot = (r + 3) % 12;
+      const sixRoot = (r + 9) % 12;
+      const flatSixRoot = (r + 8) % 12;
+      const flatSevenRoot = (r + 10) % 12;
+
+      const isTonic = curRoot === r;
+      const isDominant = curRoot === domRoot;
+
+      let rawCandidates = [];
+      if (mode === 'resolve') {
+        if (isDominant) {
+          rawCandidates = [
+            { tag: 'RESOLVE I', tone: 'resolve', chord: { root: r, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'TONIC 1ST', tone: 'resolve', chord: { root: r, quality: 'maj', ext: ['9', '13'], inversion: 1, voicing: 'open', beats: 4 } },
+            { tag: 'KEY PIVOT vi', tone: 'move', chord: { root: sixRoot, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'MODULATE bIII', tone: 'sidestep', chord: { root: threeRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+            { tag: 'SUS HOLD', tone: 'wait', chord: { root: domRoot, quality: 'sus4', ext: ['7'], inversion: 0, voicing: 'drop2', beats: 4 } }
+          ];
+        } else if (isTonic) {
+          rawCandidates = [
+            { tag: 'PRE-DOM ii', tone: 'move', chord: { root: twoRoot, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'IV LIFT', tone: 'move', chord: { root: predRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+            { tag: 'DOM V7', tone: 'resolve', chord: { root: domRoot, quality: 'maj', ext: ['7', '13'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'KEY SHIFT bVI', tone: 'sidestep', chord: { root: flatSixRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'spread', beats: 4 } },
+            { tag: 'REL KEY III', tone: 'move', chord: { root: fourRoot = (r + 4) % 12, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } }
+          ];
+        } else {
+          rawCandidates = [
+            { tag: 'TO V7', tone: 'resolve', chord: { root: domRoot, quality: 'maj', ext: ['7', '13'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'RESOLVE I', tone: 'resolve', chord: { root: r, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+            { tag: 'MODULATE IV', tone: 'move', chord: { root: predRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+            { tag: 'SHIFT bVII', tone: 'sidestep', chord: { root: flatSevenRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+            { tag: 'SUS HOLD', tone: 'wait', chord: { root: curRoot, quality: fromChord?.quality === 'sus4' ? 'maj' : 'sus4', ext: ['7'], inversion: 0, voicing: 'open', beats: 4 } }
+          ];
+        }
+      } else if (mode === 'wait') {
+        rawCandidates = [
+          { tag: 'SUSPEND IV', tone: 'wait', chord: { root: predRoot, quality: 'sus4', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+          { tag: 'CIRCLE 5TH', tone: 'wait', chord: { root: (curRoot + 7) % 12, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+          { tag: 'KEY DRIFT bVII', tone: 'wait', chord: { root: flatSevenRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'spread', beats: 4 } },
+          { tag: 'OPEN ii9', tone: 'wait', chord: { root: twoRoot, quality: 'min', ext: ['7', '9', '11'], inversion: 1, voicing: 'open', beats: 4 } },
+          { tag: 'HOLD Vsus4', tone: 'wait', chord: { root: domRoot, quality: 'sus4', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } }
+        ];
+      } else {
+        rawCandidates = [
+          { tag: 'DECEPTIVE vi', tone: 'sidestep', chord: { root: sixRoot, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+          { tag: 'MODULATE bVI', tone: 'sidestep', chord: { root: flatSixRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+          { tag: 'KEY SHIFT bIII', tone: 'sidestep', chord: { root: threeRoot, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'spread', beats: 4 } },
+          { tag: 'TRITONE SUB', tone: 'sidestep', chord: { root: (domRoot + 6) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+          { tag: 'CHROMATIC bII', tone: 'sidestep', chord: { root: (r + 1) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } }
+        ];
+      }
+
+      const seen = new Set([...excludedSignatures, chordSignature(fromChord)]);
+      const uniqueOptions = [];
+      for (const opt of rawCandidates) {
+        const sig = chordSignature(opt.chord);
+        if (!seen.has(sig)) {
+          seen.add(sig);
+          uniqueOptions.push(opt);
+        }
+      }
+
+      // Fallback chromatic/diatonic sweep if all preset candidates were already visited
+      if (uniqueOptions.length < 3) {
+        const fallbackQualities = ['maj', 'min', 'sus4'];
+        for (let step = 1; step <= 11 && uniqueOptions.length < 3; step++) {
+          const candRoot = (curRoot + step * 5) % 12;
+          const candQual = fallbackQualities[step % fallbackQualities.length];
+          const candChord = { root: candRoot, quality: candQual, ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 };
+          const sig = chordSignature(candChord);
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            uniqueOptions.push({ tag: 'NEW KEY', tone: 'move', chord: candChord });
+          }
+        }
+      }
+
+      return uniqueOptions.slice(0, 3);
+    }
+
+    function advanceBranchWithChord(chordObj, rewindToIdx = null) {
+      const chain = ensureBranchChain();
+      if (typeof rewindToIdx === 'number' && rewindToIdx >= 0 && rewindToIdx < chain.length) {
+        state.visualize.branchChain = chain.slice(0, rewindToIdx + 1);
+      } else {
+        const targetSig = chordSignature(chordObj);
+        const filteredChain = chain.filter(c => chordSignature(c) !== targetSig);
+        const nextChain = [...filteredChain, { ...chordObj, ext: [...(chordObj.ext || [])] }];
+        state.visualize.branchChain = nextChain.slice(-6);
+      }
+      const head = state.visualize.branchChain[state.visualize.branchChain.length - 1];
+      const keyInfo = applyKeyIfChordDemands(head, true);
+      if (keyInfo.modulated) {
+        renderAll();
+      } else {
+        renderVisualizeBranchTree();
+      }
+      auditionChord(chordObj, 0.8);
+      if (!keyInfo.modulated) {
+        showStatus(`Branch → ${getChordSymbol(chordObj)}`);
+      }
+    }
+
+    function stepBranchForwardAuto() {
+      const chain = ensureBranchChain();
+      const head = chain[chain.length - 1];
+      const visited = new Set(chain.map(chordSignature));
+      const opts = computeDynamicBranchOptions(head, state.visualize.branchMode, visited);
+      if (opts.length > 0) {
+        advanceBranchWithChord(opts[0].chord);
+      }
+    }
+
+    function resetBranchTreePath() {
+      const startChord = state.progression[state.selectedChordIdx] || getTonicChordForKey();
+      state.visualize.branchChain = [{ ...startChord, ext: [...(startChord.ext || [])] }];
+      renderVisualizeBranchTree();
+      auditionChord(startChord, 0.75);
+      showStatus(`Branch root reset to ${getChordSymbol(startChord)}`);
+    }
+
+    function applyBranchPathToProgression(replaceExisting = true) {
+      const chain = ensureBranchChain();
+      if (chain.length === 0) return;
+      const mapped = chain.map(c => ({ ...c, ext: [...(c.ext || [])], beats: c.beats || 4 }));
+      if (replaceExisting) {
+        state.progression = mapped;
+      } else {
+        state.progression.push(...mapped);
+      }
+      state.selectedChordIdx = 0;
+      renderAll();
+      auditionChord(state.progression[0], 0.8);
+      showStatus(`Loaded ${mapped.length}-chord branch path into progression`);
+    }
+
+    function renderVisualizeBranchTree() {
+      const svg = document.getElementById('vis-branch-svg');
+      const pillsWrap = document.getElementById('vis-branch-path-pills');
+      const hintEl = document.getElementById('vis-branch-status-hint');
+      if (!svg) return;
+
+      const chain = ensureBranchChain();
+      const mode = state.visualize.branchMode;
+      const headChord = chain[chain.length - 1];
+      const visitedSigs = new Set(chain.map(chordSignature));
+      const col1Options = computeDynamicBranchOptions(headChord, mode, visitedSigs);
+      col1Options.forEach(o => visitedSigs.add(chordSignature(o.chord)));
+
+      // Update active path breadcrumb pills
+      if (pillsWrap) {
+        pillsWrap.innerHTML = '';
+        chain.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          const isLast = idx === chain.length - 1;
+          btn.className = `px-2 py-0.5 rounded text-[11px] font-mono border transition ${
+            isLast
+              ? 'bg-purple-500 text-zinc-950 border-purple-400 font-semibold'
+              : 'bg-studio-900 text-purple-200 border-purple-900/50 hover:border-purple-400'
+          }`;
+          btn.textContent = `${idx + 1}. ${getChordSymbol(c)}`;
+          btn.title = isLast ? 'Current branch head' : 'Click to rewind branch here';
+          btn.onclick = () => advanceBranchWithChord(c, idx);
+          pillsWrap.appendChild(btn);
+        });
+      }
+
+      if (hintEl) {
+        const keyName = `${NOTE_NAMES[state.rootNote]} ${(SCALES[state.scaleKey]?.name || '').split(' ')[0]}`;
+        if (mode === 'resolve') {
+          hintEl.textContent = `Key: ${keyName} · Non-repeating branches & key pivots`;
+        } else if (mode === 'wait') {
+          hintEl.textContent = `Key: ${keyName} · Suspensions, drifts & fresh keys`;
+        } else {
+          hintEl.textContent = `Key: ${keyName} · Sidesteps & key modulations`;
+        }
+      }
+
+      svg.innerHTML = '';
+
+      // Column headers
+      const headers = [
+        { x: 135, title: 'CURRENT CHORD' },
+        { x: 455, title: 'NEXT BRANCHES (CLICK)' },
+        { x: 775, title: 'FOLLOW-ON RESOLUTIONS' }
+      ];
+      headers.forEach(h => {
+        const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        txt.setAttribute('x', String(h.x));
+        txt.setAttribute('y', '28');
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('fill', '#9ca3af');
+        txt.setAttribute('font-size', '10.5');
+        txt.setAttribute('font-weight', '600');
+        txt.setAttribute('letter-spacing', '0.08em');
+        txt.textContent = h.title;
+        svg.appendChild(txt);
+      });
+
+      const col0X = 135;
+      const col0Y = 205;
+      const col0R = 54;
+
+      const col1X = 455;
+      const col1Ys = [95, 205, 315];
+      const col1R = 44;
+
+      const col2X = 775;
+      const col2R = 35;
+
+      const paletteByTone = {
+        resolve: { fill: '#064e3b', stroke: '#34d399', text: '#6ee7b7', badge: '#10b981' },
+        wait: { fill: '#451a03', stroke: '#fbbf24', text: '#fcd34d', badge: '#f59e0b' },
+        move: { fill: '#172554', stroke: '#60a5fa', text: '#93c5fd', badge: '#3b82f6' },
+        sidestep: { fill: '#4a044e', stroke: '#e879f9', text: '#f5d0fe', badge: '#d946ef' }
+      };
+
+      // Draw connecting curves left-to-right first
+      col1Options.forEach((b1, i) => {
+        const y1 = col1Ys[i] || 205;
+        const c1 = paletteByTone[b1.tone] || paletteByTone.move;
+
+        const path01 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d01 = `M ${col0X + col0R} ${col0Y} C ${(col0X + col1X) / 2} ${col0Y}, ${(col0X + col1X) / 2} ${y1}, ${col1X - col1R} ${y1}`;
+        path01.setAttribute('d', d01);
+        path01.setAttribute('fill', 'none');
+        path01.setAttribute('stroke', c1.stroke);
+        path01.setAttribute('stroke-width', '2');
+        path01.setAttribute('stroke-opacity', '0.7');
+        svg.appendChild(path01);
+
+        // Second-step sub-branches from each col1 bubble (strictly distinct)
+        const branchExcluded = new Set([...visitedSigs, chordSignature(b1.chord)]);
+        const subOpts = computeDynamicBranchOptions(b1.chord, mode, branchExcluded).slice(0, 2);
+        subOpts.forEach(o => branchExcluded.add(chordSignature(o.chord)));
+
+        subOpts.forEach((b2, j) => {
+          const y2 = y1 + (j === 0 ? -24 : 24);
+          const c2 = paletteByTone[b2.tone] || paletteByTone.resolve;
+          const line12 = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          const d12 = `M ${col1X + col1R} ${y1} C ${(col1X + col2X) / 2} ${y1}, ${(col1X + col2X) / 2} ${y2}, ${col2X - col2R} ${y2}`;
+          line12.setAttribute('d', d12);
+          line12.setAttribute('fill', 'none');
+          line12.setAttribute('stroke', c2.stroke);
+          line12.setAttribute('stroke-width', '1.4');
+          line12.setAttribute('stroke-dasharray', '4 3');
+          line12.setAttribute('stroke-opacity', '0.65');
+          svg.appendChild(line12);
+
+          const g2 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g2.style.cursor = 'pointer';
+          g2.classList.add('wheel-wedge');
+          g2.onclick = (e) => {
+            e.stopPropagation();
+            const chain = ensureBranchChain();
+            const targetSig = chordSignature(b2.chord);
+            const filteredChain = chain.filter(c => chordSignature(c) !== targetSig);
+            const nextChain = [...filteredChain, { ...b2.chord, ext: [...(b2.chord.ext || [])] }];
+            state.visualize.branchChain = nextChain.slice(-6);
+            const head = state.visualize.branchChain[state.visualize.branchChain.length - 1];
+            const keyInfo = applyKeyIfChordDemands(head, true);
+            if (keyInfo.modulated) {
+              renderAll();
+            } else {
+              renderVisualizeBranchTree();
+            }
+            auditionChord(b2.chord, 0.8);
+            if (!keyInfo.modulated) {
+              showStatus(`Branch → ${getChordSymbol(b2.chord)}`);
+            }
+          };
+
+          const circ2 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circ2.setAttribute('cx', String(col2X));
+          circ2.setAttribute('cy', String(y2));
+          circ2.setAttribute('r', String(col2R));
+          circ2.setAttribute('fill', c2.fill);
+          circ2.setAttribute('stroke', c2.stroke);
+          circ2.setAttribute('stroke-width', '1.5');
+          g2.appendChild(circ2);
+
+          const txt2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt2.setAttribute('x', String(col2X));
+          txt2.setAttribute('y', String(y2 + 4));
+          txt2.setAttribute('text-anchor', 'middle');
+          txt2.setAttribute('fill', '#ffffff');
+          txt2.setAttribute('font-size', '11');
+          txt2.setAttribute('font-weight', '600');
+          txt2.setAttribute('pointer-events', 'none');
+          txt2.textContent = getChordSymbol(b2.chord);
+          g2.appendChild(txt2);
+
+          svg.appendChild(g2);
+        });
+      });
+
+      // Draw Column 0 Current Head Bubble
+      const g0 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g0.style.cursor = 'pointer';
+      g0.classList.add('wheel-wedge');
+      g0.onclick = () => auditionChord(headChord, 0.85);
+
+      const c0 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c0.setAttribute('cx', String(col0X));
+      c0.setAttribute('cy', String(col0Y));
+      c0.setAttribute('r', String(col0R));
+      c0.setAttribute('fill', '#3b0764');
+      c0.setAttribute('stroke', '#c084fc');
+      c0.setAttribute('stroke-width', '2.5');
+      g0.appendChild(c0);
+
+      const t0 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      t0.setAttribute('x', String(col0X));
+      t0.setAttribute('y', String(col0Y + 3));
+      t0.setAttribute('text-anchor', 'middle');
+      t0.setAttribute('fill', '#ffffff');
+      t0.setAttribute('font-size', '14');
+      t0.setAttribute('font-weight', '700');
+      t0.setAttribute('pointer-events', 'none');
+      t0.textContent = getChordSymbol(headChord);
+      g0.appendChild(t0);
+
+      const sub0 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      sub0.setAttribute('x', String(col0X));
+      sub0.setAttribute('y', String(col0Y + 20));
+      sub0.setAttribute('text-anchor', 'middle');
+      sub0.setAttribute('fill', '#e9d5ff');
+      sub0.setAttribute('font-size', '9');
+      sub0.setAttribute('font-family', 'JetBrains Mono, monospace');
+      sub0.setAttribute('pointer-events', 'none');
+      sub0.textContent = `STEP ${chain.length}`;
+      g0.appendChild(sub0);
+      svg.appendChild(g0);
+
+      // Draw Column 1 Interactive Branch Bubbles
+      col1Options.forEach((b1, i) => {
+        const y1 = col1Ys[i] || 205;
+        const c1 = paletteByTone[b1.tone] || paletteByTone.move;
+
+        const g1 = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g1.style.cursor = 'pointer';
+        g1.classList.add('wheel-wedge');
+        g1.onclick = () => advanceBranchWithChord(b1.chord);
+
+        const circ1 = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circ1.setAttribute('cx', String(col1X));
+        circ1.setAttribute('cy', String(y1));
+        circ1.setAttribute('r', String(col1R));
+        circ1.setAttribute('fill', c1.fill);
+        circ1.setAttribute('stroke', c1.stroke);
+        circ1.setAttribute('stroke-width', '2');
+        g1.appendChild(circ1);
+
+        const chordTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        chordTxt.setAttribute('x', String(col1X));
+        chordTxt.setAttribute('y', String(y1 + 2));
+        chordTxt.setAttribute('text-anchor', 'middle');
+        chordTxt.setAttribute('fill', '#ffffff');
+        chordTxt.setAttribute('font-size', '12.5');
+        chordTxt.setAttribute('font-weight', '700');
+        chordTxt.setAttribute('pointer-events', 'none');
+        chordTxt.textContent = getChordSymbol(b1.chord);
+        g1.appendChild(chordTxt);
+
+        const tagTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        tagTxt.setAttribute('x', String(col1X));
+        tagTxt.setAttribute('y', String(y1 - 15));
+        tagTxt.setAttribute('text-anchor', 'middle');
+        tagTxt.setAttribute('fill', c1.text);
+        tagTxt.setAttribute('font-size', '8.5');
+        tagTxt.setAttribute('font-weight', '700');
+        tagTxt.setAttribute('pointer-events', 'none');
+        tagTxt.textContent = b1.tag;
+        g1.appendChild(tagTxt);
+
+        svg.appendChild(g1);
+      });
+    }
+
+    function renderVisualizeView() {
+      const scaleBadge = document.getElementById('vis-current-scale-badge');
+      const strip = document.getElementById('vis-scale-chords-strip');
+      const sObj = SCALES[state.scaleKey] || SCALES.major;
+      if (scaleBadge) {
+        scaleBadge.textContent = `${NOTE_NAMES[state.rootNote]} ${sObj.name}`;
+      }
+      if (strip) {
+        strip.innerHTML = '';
+        sObj.intervals.forEach((iv, idx) => {
+          const chordObj = {
+            root: (state.rootNote + iv) % 12,
+            quality: sObj.qualities[idx] || 'maj',
+            ext: [],
+            inversion: 0,
+            voicing: 'drop2',
+            beats: 4
+          };
+          const chip = document.createElement('div');
+          chip.className = 'flex items-center rounded-lg bg-blue-500 text-zinc-950 overflow-hidden shadow-sm';
+          chip.innerHTML = `
+            <button type="button" class="btn-aud-scale px-2.5 py-1 text-left hover:bg-blue-400 transition">
+              <div class="text-xs font-bold leading-tight">${getChordSymbol(chordObj)}</div>
+              <div class="text-[10px] font-mono opacity-80 leading-tight">${formatRomanDegree(idx, chordObj.quality)}</div>
+            </button>
+            <button type="button" title="Append to Progression" class="btn-add-scale px-1.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-mono transition">+</button>
+          `;
+          chip.querySelector('.btn-aud-scale').onclick = () => auditionChord(chordObj, 0.8);
+          chip.querySelector('.btn-add-scale').onclick = () => {
+            state.progression.push({ ...chordObj });
+            state.selectedChordIdx = state.progression.length - 1;
+            renderAll();
+            auditionChord(chordObj, 0.75);
+            showStatus(`Appended ${getChordSymbol(chordObj)}`);
+          };
+          strip.appendChild(chip);
+        });
+      }
+
+      if (state.visualize.subTab === 'discover') {
+        renderVisualizeBubbleCloud();
+      } else if (state.visualize.subTab === 'branching') {
+        renderVisualizeBranchTree();
+      } else {
+        renderVisualizeModulationView();
+      }
+    }
+
+    function setVisualizeBubbleFilter(filterName) {
+      state.visualize.bubbleFilter = filterName;
+      ['all', 'diatonic', 'borrowed', 'adventurous'].forEach(key => {
+        const btn = document.getElementById(`vis-filter-${key}`);
+        if (!btn) return;
+        const active = key === filterName;
+        if (active) {
+          btn.className = 'vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-teal-400 text-zinc-950 transition';
+        } else {
+          btn.className = 'vis-filter-btn px-3 py-1 rounded-full text-xs font-medium bg-studio-950 text-zinc-300 border border-purple-900/40 hover:border-purple-400 transition';
+        }
+      });
+      renderVisualizeBubbleCloud();
+    }
+
+    function shuffleVisualizeBubbles() {
+      state.visualize.shuffleSeed = (Number(state.visualize.shuffleSeed) || 0) + 1;
+      renderVisualizeBubbleCloud();
+      showStatus('Shuffled harmonic bubble cloud');
+    }
+
+    function buildBubbleCandidatesForScale() {
+      const r = state.rootNote;
+      const sObj = SCALES[state.scaleKey] || SCALES.major;
+
+      const diatonicItems = sObj.intervals.map((iv, idx) => ({
+        category: 'diatonic',
+        role: formatRomanDegree(idx, sObj.qualities[idx] || 'maj'),
+        chord: {
+          root: (r + iv) % 12,
+          quality: sObj.qualities[idx] || 'maj',
+          ext: idx === 0 || idx === 3 ? ['7', '9'] : ['7'],
+          inversion: 0,
+          voicing: 'drop2',
+          beats: 4
+        }
+      }));
+
+      const borrowedItems = [
+        { role: 'iv7', chord: { root: (r + 5) % 12, quality: 'min', ext: ['7'], inversion: 0, voicing: 'close', beats: 4 } },
+        { role: 'bVImaj7', chord: { root: (r + 8) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+        { role: 'bVIImaj7', chord: { root: (r + 10) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } },
+        { role: 'bIII', chord: { root: (r + 3) % 12, quality: 'maj', ext: ['7'], inversion: 0, voicing: 'drop2', beats: 4 } },
+        { role: 'bII7', chord: { root: (r + 1) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } }
+      ].map(item => ({ ...item, category: 'borrowed' }));
+
+      const adventurousItems = [
+        { role: 'V7#9', chord: { root: (r + 7) % 12, quality: 'maj', ext: ['7', '9', '13'], inversion: 0, voicing: 'drop2', beats: 4 } },
+        { role: 'subV7', chord: { root: (r + 1) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 } },
+        { role: 'lydian#11', chord: { root: (r + 5) % 12, quality: 'maj', ext: ['7', '9', '11'], inversion: 1, voicing: 'spread', beats: 4 } },
+        { role: 'augMaj7', chord: { root: (r + 8) % 12, quality: 'aug', ext: ['7'], inversion: 0, voicing: 'open', beats: 4 } },
+        { role: 'sus4(9)', chord: { root: (r + 2) % 12, quality: 'sus4', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 } }
+      ].map(item => ({ ...item, category: 'adventurous' }));
+
+      const all = [...diatonicItems, ...borrowedItems, ...adventurousItems];
+      const filter = state.visualize.bubbleFilter || 'all';
+      const filtered = filter === 'all' ? all : all.filter(item => item.category === filter);
+
+      const seed = Number(state.visualize.shuffleSeed) || 0;
+      if (seed === 0) return filtered;
+      return filtered.map((_, idx, arr) => arr[(idx + seed * 3) % arr.length]);
+    }
+
+    function renderVisualizeBubbleCloud() {
+      const svg = document.getElementById('vis-bubbles-svg');
+      if (!svg) return;
+      svg.innerHTML = '';
+
+      const items = buildBubbleCandidatesForScale().slice(0, 14);
+      if (items.length === 0) return;
+
+      const layoutSlots = [
+        { x: 460, y: 195, r: 54 },
+        { x: 350, y: 145, r: 46 },
+        { x: 575, y: 140, r: 48 },
+        { x: 375, y: 265, r: 44 },
+        { x: 560, y: 260, r: 45 },
+        { x: 255, y: 205, r: 38 },
+        { x: 675, y: 195, r: 39 },
+        { x: 455, y: 92, r: 35 },
+        { x: 465, y: 312, r: 35 },
+        { x: 175, y: 135, r: 31 },
+        { x: 755, y: 125, r: 31 },
+        { x: 185, y: 275, r: 30 },
+        { x: 745, y: 275, r: 30 },
+        { x: 655, y: 95, r: 28 }
+      ];
+
+      items.forEach((item, idx) => {
+        const slot = layoutSlots[idx % layoutSlots.length];
+        const isPrimary = idx < 5;
+        const fill = item.category === 'borrowed'
+          ? '#1e293b'
+          : (item.category === 'adventurous' ? '#2e1065' : (isPrimary ? '#1d4ed8' : '#172554'));
+        const stroke = item.category === 'borrowed'
+          ? '#38bdf8'
+          : (item.category === 'adventurous' ? '#c084fc' : '#60a5fa');
+
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.style.cursor = 'pointer';
+        group.classList.add('wheel-wedge');
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', String(slot.x));
+        circle.setAttribute('cy', String(slot.y));
+        circle.setAttribute('r', String(slot.r));
+        circle.setAttribute('fill', fill);
+        circle.setAttribute('stroke', stroke);
+        circle.setAttribute('stroke-width', isPrimary ? '2.2' : '1.4');
+        circle.onclick = () => {
+          auditionChord(item.chord, 0.8);
+          showStatus(`Auditioned ${getChordSymbol(item.chord)} (${item.role})`);
+        };
+        group.appendChild(circle);
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', String(slot.x));
+        label.setAttribute('y', String(slot.y + 3));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('fill', '#ffffff');
+        label.setAttribute('font-size', slot.r >= 44 ? '13' : '11');
+        label.setAttribute('font-weight', '700');
+        label.setAttribute('pointer-events', 'none');
+        label.textContent = getChordSymbol(item.chord);
+        group.appendChild(label);
+
+        const badgeX = slot.x + slot.r * 0.65;
+        const badgeY = slot.y - slot.r * 0.65;
+        const addBtn = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        addBtn.style.cursor = 'pointer';
+        addBtn.onclick = (e) => {
+          e.stopPropagation();
+          state.progression.push({ ...item.chord, ext: [...(item.chord.ext || [])] });
+          state.selectedChordIdx = state.progression.length - 1;
+          renderAll();
+          auditionChord(item.chord, 0.75);
+          showStatus(`Appended ${getChordSymbol(item.chord)} to progression`);
+        };
+
+        const addCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        addCircle.setAttribute('cx', String(badgeX));
+        addCircle.setAttribute('cy', String(badgeY));
+        addCircle.setAttribute('r', '10');
+        addCircle.setAttribute('fill', '#8b5cf6');
+        addCircle.setAttribute('stroke', '#0b0a14');
+        addCircle.setAttribute('stroke-width', '1.5');
+        addBtn.appendChild(addCircle);
+
+        const addPlus = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        addPlus.setAttribute('x', String(badgeX));
+        addPlus.setAttribute('y', String(badgeY + 3.5));
+        addPlus.setAttribute('text-anchor', 'middle');
+        addPlus.setAttribute('fill', '#ffffff');
+        addPlus.setAttribute('font-size', '12');
+        addPlus.setAttribute('font-weight', '700');
+        addPlus.setAttribute('pointer-events', 'none');
+        addPlus.textContent = '+';
+        addBtn.appendChild(addPlus);
+
+        group.appendChild(addBtn);
+        svg.appendChild(group);
+      });
+    }
+
+    function fillProgressionFromBubbles(replaceExisting = false) {
+      const items = buildBubbleCandidatesForScale();
+      if (items.length === 0) return;
+      const targetLen = replaceExisting ? Math.min(8, Math.max(4, items.length)) : 8;
+      const nextChords = [];
+      for (let i = 0; i < targetLen; i++) {
+        const src = items[i % items.length].chord;
+        nextChords.push({ ...src, ext: [...(src.ext || [])], beats: 4 });
+      }
+      if (replaceExisting) {
+        state.progression = nextChords;
+      } else {
+        state.progression = [...state.progression, ...nextChords].slice(0, 8);
+      }
+      state.selectedChordIdx = 0;
+      renderAll();
+      auditionChord(state.progression[0], 0.8);
+      showStatus(replaceExisting ? 'Replaced progression from bubbles' : 'Filled progression up to 8 bars');
+    }
+
+    function populateModulationSelects() {
+      const rSel = document.getElementById('vis-dest-root');
+      const sSel = document.getElementById('vis-dest-scale');
+      if (rSel && rSel.options.length === 0) {
+        NOTE_NAMES.forEach((n, idx) => {
+          const opt = document.createElement('option');
+          opt.value = String(idx);
+          opt.textContent = n;
+          rSel.appendChild(opt);
+        });
+      }
+      if (sSel && sSel.options.length === 0) {
+        Object.entries(SCALES).forEach(([k, v]) => {
+          const opt = document.createElement('option');
+          opt.value = k;
+          opt.textContent = v.name;
+          sSel.appendChild(opt);
+        });
+      }
+      if (rSel) rSel.value = String(state.visualize.destRoot);
+      if (sSel) sSel.value = String(state.visualize.destScale);
+    }
+
+    function setModulationCategory(cat) {
+      state.visualize.modCategory = cat;
+      ['progression', 'secondary', 'modal', 'mediants'].forEach(k => {
+        const btn = document.getElementById(`vis-mod-tab-${k}`);
+        if (!btn) return;
+        btn.className = k === cat
+          ? 'vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-purple-500 text-zinc-950 transition'
+          : 'vis-mod-cat px-3 py-1 rounded-md text-xs font-medium bg-studio-950 text-zinc-400 hover:text-purple-200 transition';
+      });
+      renderVisualizeModulationView();
+    }
+
+    function updateModulationDestination() {
+      const rSel = document.getElementById('vis-dest-root');
+      const sSel = document.getElementById('vis-dest-scale');
+      if (rSel) state.visualize.destRoot = Number(rSel.value) || 0;
+      if (sSel) state.visualize.destScale = sSel.value || 'major';
+      state.visualize.pathwayIdx = 0;
+      renderVisualizeModulationView();
+    }
+
+    function getModulationPathways() {
+      const destR = state.visualize.destRoot;
+      const cat = state.visualize.modCategory;
+      const p1 = [
+        { root: (destR + 2) % 12, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: (destR + 7) % 12, quality: 'maj', ext: ['7', '13'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: destR, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
+      ];
+      const p2 = [
+        { root: (destR + 5) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'open', beats: 4 },
+        { root: (destR + 7) % 12, quality: 'sus4', ext: ['7'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: destR, quality: 'maj', ext: ['9'], inversion: 0, voicing: 'open', beats: 4 }
+      ];
+      if (cat === 'mediants') {
+        return [
+          [
+            { root: (destR + 8) % 12, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'spread', beats: 4 },
+            { root: destR, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
+          ],
+          p1
+        ];
+      }
+      if (cat === 'modal') {
+        return [
+          [
+            { root: (destR + 5) % 12, quality: 'min', ext: ['7'], inversion: 0, voicing: 'close', beats: 4 },
+            { root: destR, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
+          ],
+          p2
+        ];
+      }
+      return [p1, p2];
+    }
+
+    function stepModulationPathway(delta) {
+      const list = getModulationPathways();
+      const len = Math.max(1, list.length);
+      state.visualize.pathwayIdx = ((state.visualize.pathwayIdx + delta) % len + len) % len;
+      renderVisualizeModulationView();
+    }
+
+    function appendModulationPathwayToProgression() {
+      const list = getModulationPathways();
+      const activePath = list[state.visualize.pathwayIdx % list.length] || [];
+      if (activePath.length === 0) return;
+      state.progression.push(...activePath.map(c => ({ ...c, ext: [...(c.ext || [])] })));
+      state.selectedChordIdx = state.progression.length - 1;
+      renderAll();
+      auditionChord(activePath[0], 0.8);
+      showStatus(`Added ${activePath.length}-chord modulation pathway`);
+    }
+
+    function applyDestinationKeyToGlobal() {
+      state.rootNote = state.visualize.destRoot;
+      state.scaleKey = state.visualize.destScale;
+      const rSel = document.getElementById('select-root');
+      const sSel = document.getElementById('select-scale');
+      if (rSel) rSel.value = String(state.rootNote);
+      if (sSel) sSel.value = String(state.scaleKey);
+      renderAll();
+      showStatus(`Switched global key to ${NOTE_NAMES[state.rootNote]} ${(SCALES[state.scaleKey]?.name || '')}`);
+    }
+
+    function renderVisualizeModulationView() {
+      populateModulationSelects();
+      const srcLabel = document.getElementById('vis-src-key-label');
+      const srcObj = SCALES[state.scaleKey] || SCALES.major;
+      if (srcLabel) srcLabel.textContent = `${NOTE_NAMES[state.rootNote]} ${srcObj.name}`;
+
+      const mainWrap = document.getElementById('vis-mod-main-chords');
+      if (mainWrap) {
+        mainWrap.innerHTML = '';
+        state.progression.slice(0, 6).forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1.5 rounded-lg bg-studio-900 hover:bg-studio-850 border border-purple-900/50 text-xs font-mono text-zinc-100 transition';
+          btn.textContent = getChordSymbol(c);
+          btn.onclick = () => auditionChord(c, 0.75);
+          mainWrap.appendChild(btn);
+        });
+      }
+
+      const pathways = getModulationPathways();
+      const idx = state.visualize.pathwayIdx % pathways.length;
+      const activePath = pathways[idx] || [];
+      const counterEl = document.getElementById('vis-pathway-counter');
+      if (counterEl) counterEl.textContent = `${idx + 1} / ${pathways.length}`;
+
+      const pathWrap = document.getElementById('vis-mod-pathway-chords');
+      if (pathWrap) {
+        pathWrap.innerHTML = '';
+        activePath.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'px-2.5 py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-mono text-sky-100 transition';
+          btn.textContent = getChordSymbol(c);
+          btn.onclick = () => auditionChord(c, 0.75);
+          pathWrap.appendChild(btn);
+        });
+      }
+
+      const destWrap = document.getElementById('vis-mod-dest-chords');
+      const destObj = SCALES[state.visualize.destScale] || SCALES.major;
+      if (destWrap) {
+        destWrap.innerHTML = '';
+        destObj.intervals.forEach((iv, dIdx) => {
+          const dChord = {
+            root: (state.visualize.destRoot + iv) % 12,
+            quality: destObj.qualities[dIdx] || 'maj',
+            ext: ['7'],
+            inversion: 0,
+            voicing: 'drop2',
+            beats: 4
+          };
+          const chip = document.createElement('div');
+          chip.className = 'flex items-center rounded-lg bg-teal-400/20 border border-teal-400/40 text-teal-100 overflow-hidden';
+          chip.innerHTML = `
+            <button type="button" class="btn-d-play px-2.5 py-1 text-xs font-mono hover:bg-teal-400/20 transition">${getChordSymbol(dChord)}</button>
+            <button type="button" class="btn-d-add px-1.5 py-1 text-xs font-mono bg-teal-400/30 hover:bg-teal-400/40 transition">+</button>
+          `;
+          chip.querySelector('.btn-d-play').onclick = () => auditionChord(dChord, 0.75);
+          chip.querySelector('.btn-d-add').onclick = () => {
+            state.progression.push({ ...dChord });
+            state.selectedChordIdx = state.progression.length - 1;
+            renderAll();
+            auditionChord(dChord, 0.75);
+          };
+          destWrap.appendChild(chip);
+        });
+      }
+
+      const modSvg = document.getElementById('vis-mod-wheel-svg');
+      if (modSvg) {
+        modSvg.innerHTML = '';
+        FIFTHS_ORDER.forEach(pc => {
+          const angle = getFifthsAngleDeg(pc);
+          const pos = polarToCartesian(120, angle);
+          const isSrc = pc === state.rootNote;
+          const isDst = pc === state.visualize.destRoot;
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.style.cursor = 'pointer';
+          g.onclick = () => {
+            state.visualize.destRoot = pc;
+            state.visualize.pathwayIdx = 0;
+            renderVisualizeModulationView();
+            auditionChord({ root: pc, quality: 'maj', ext: ['7'], inversion: 0, voicing: 'drop2', beats: 4 }, 0.7);
+          };
+
+          const circ = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circ.setAttribute('cx', String(pos.x));
+          circ.setAttribute('cy', String(pos.y));
+          circ.setAttribute('r', isDst || isSrc ? '17' : '14');
+          circ.setAttribute('fill', isDst ? '#2dd4bf' : (isSrc ? '#1d4ed8' : '#181524'));
+          circ.setAttribute('stroke', isDst ? '#ffffff' : (isSrc ? '#38bdf8' : '#3b3563'));
+          circ.setAttribute('stroke-width', isDst || isSrc ? '2.2' : '1.3');
+          g.appendChild(circ);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', String(pos.x));
+          txt.setAttribute('y', String(pos.y + 4));
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('fill', isDst ? '#09090b' : '#ffffff');
+          txt.setAttribute('font-size', '11');
+          txt.setAttribute('font-weight', '700');
+          txt.setAttribute('pointer-events', 'none');
+          txt.textContent = NOTE_NAMES[pc];
+          g.appendChild(txt);
+
+          modSvg.appendChild(g);
+        });
       }
     }
 
@@ -2691,6 +5259,11 @@
       renderLiveFifthsVisualizer();
       renderHarmonicNeighborhood();
       renderArrangementLanes();
+      renderVisualizeView();
+      updateReverbUI();
+      updateCompUI();
+      updateDrumsUI();
+      syncAllCollapsibles();
     }
 
     function populateSelectOptions() {
@@ -2721,16 +5294,16 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      loadSavedDefaultDrumKit();
       populateSelectOptions();
       buildPianoKeyboard();
-      // Default to Dorian Vamp in D# (D# Dorian: D#, E#, F#, G#, A#, C, C#)
-      state.rootNote = 3;
+      state.rootNote = 0;
       state.scaleKey = 'dorian';
       state.progression = [
-        { root: 3, quality: 'min', ext: ['7', '9', '11'], inversion: 0, voicing: 'drop2', beats: 4 },
-        { root: 8, quality: 'maj', ext: ['7', '13'], inversion: 1, voicing: 'drop2', beats: 4 },
-        { root: 3, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 },
-        { root: 6, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
+        { root: 0, quality: 'min', ext: ['7', '9', '11'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: 5, quality: 'maj', ext: ['7', '13'], inversion: 1, voicing: 'drop2', beats: 4 },
+        { root: 0, quality: 'min', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 },
+        { root: 3, quality: 'maj', ext: ['7', '9'], inversion: 0, voicing: 'drop2', beats: 4 }
       ];
       document.getElementById('select-root').value = String(state.rootNote);
       document.getElementById('select-scale').value = state.scaleKey;
